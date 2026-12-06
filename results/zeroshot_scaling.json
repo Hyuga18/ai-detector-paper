@@ -1,0 +1,931 @@
+{
+  "seed": 13,
+  "hygiene_applied": true,
+  "split_method": "GroupShuffleSplit(groups=source_id, test_size=0.5)",
+  "splits": {
+    "cal_n": 908,
+    "cal_human_n": 443,
+    "test_n": 889,
+    "test_human_n": 457,
+    "paraphrase_n": 548,
+    "paraphrase_dropped_cal_overlap": 56,
+    "pre2022_human_n": 600,
+    "cal_test_source_overlap": 0
+  },
+  "summary_comparison": {
+    "0.5b": {
+      "binoculars": {
+        "clean_auroc": 0.853,
+        "gpt4_auroc": 0.7919,
+        "clean_tpr_at_cal_1pct": 0.5625,
+        "clean_test_fpr_at_cal_1pct": 0.0066,
+        "paraphrase_auroc": 0.8726,
+        "paraphrase_ai_recall": 0.6813,
+        "pre2022_ood_fpr": 0.0133,
+        "pre2022_ood_cp95_upper": 0.0239
+      },
+      "fast_detect_pair": {
+        "clean_auroc": 0.8481,
+        "gpt4_auroc": 0.7881,
+        "clean_tpr_at_cal_1pct": 0.4907,
+        "clean_test_fpr_at_cal_1pct": 0.0066,
+        "paraphrase_auroc": 0.8126,
+        "paraphrase_ai_recall": 0.6447,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      },
+      "fast_detect_base": {
+        "clean_auroc": 0.8299,
+        "gpt4_auroc": 0.7395,
+        "clean_tpr_at_cal_1pct": 0.4236,
+        "clean_test_fpr_at_cal_1pct": 0.0066,
+        "paraphrase_auroc": 0.7965,
+        "paraphrase_ai_recall": 0.6044,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      },
+      "fast_detect_inst": {
+        "clean_auroc": 0.8501,
+        "gpt4_auroc": 0.783,
+        "clean_tpr_at_cal_1pct": 0.4815,
+        "clean_test_fpr_at_cal_1pct": 0.0066,
+        "paraphrase_auroc": 0.8094,
+        "paraphrase_ai_recall": 0.6007,
+        "pre2022_ood_fpr": 0.0033,
+        "pre2022_ood_cp95_upper": 0.0105
+      },
+      "lastde_inst": {
+        "clean_auroc": 0.887,
+        "gpt4_auroc": 0.8388,
+        "clean_tpr_at_cal_1pct": 0.3264,
+        "clean_test_fpr_at_cal_1pct": 0.0088,
+        "paraphrase_auroc": 0.7513,
+        "paraphrase_ai_recall": 0.0293,
+        "pre2022_ood_fpr": 0.0317,
+        "pre2022_ood_cp95_upper": 0.0461
+      },
+      "lastde_plus": {
+        "clean_auroc": 0.8505,
+        "gpt4_auroc": 0.7837,
+        "clean_tpr_at_cal_1pct": 0.5,
+        "clean_test_fpr_at_cal_1pct": 0.0066,
+        "paraphrase_auroc": 0.8178,
+        "paraphrase_ai_recall": 0.6264,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      }
+    },
+    "1.5b": {
+      "binoculars": {
+        "clean_auroc": 0.8464,
+        "gpt4_auroc": 0.809,
+        "clean_tpr_at_cal_1pct": 0.5162,
+        "clean_test_fpr_at_cal_1pct": 0.0044,
+        "paraphrase_auroc": 0.8827,
+        "paraphrase_ai_recall": 0.7216,
+        "pre2022_ood_fpr": 0.0133,
+        "pre2022_ood_cp95_upper": 0.0239
+      },
+      "fast_detect_pair": {
+        "clean_auroc": 0.8414,
+        "gpt4_auroc": 0.8084,
+        "clean_tpr_at_cal_1pct": 0.4213,
+        "clean_test_fpr_at_cal_1pct": 0.0022,
+        "paraphrase_auroc": 0.822,
+        "paraphrase_ai_recall": 0.6484,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      },
+      "fast_detect_base": {
+        "clean_auroc": 0.8279,
+        "gpt4_auroc": 0.7665,
+        "clean_tpr_at_cal_1pct": 0.4282,
+        "clean_test_fpr_at_cal_1pct": 0.0022,
+        "paraphrase_auroc": 0.8048,
+        "paraphrase_ai_recall": 0.652,
+        "pre2022_ood_fpr": 0.0067,
+        "pre2022_ood_cp95_upper": 0.0152
+      },
+      "fast_detect_inst": {
+        "clean_auroc": 0.8128,
+        "gpt4_auroc": 0.7395,
+        "clean_tpr_at_cal_1pct": 0.4213,
+        "clean_test_fpr_at_cal_1pct": 0.0022,
+        "paraphrase_auroc": 0.7571,
+        "paraphrase_ai_recall": 0.6007,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      },
+      "lastde_inst": {
+        "clean_auroc": 0.8873,
+        "gpt4_auroc": 0.8187,
+        "clean_tpr_at_cal_1pct": 0.3287,
+        "clean_test_fpr_at_cal_1pct": 0.0044,
+        "paraphrase_auroc": 0.7345,
+        "paraphrase_ai_recall": 0.0037,
+        "pre2022_ood_fpr": 0.0217,
+        "pre2022_ood_cp95_upper": 0.0342
+      },
+      "lastde_plus": {
+        "clean_auroc": 0.8129,
+        "gpt4_auroc": 0.7402,
+        "clean_tpr_at_cal_1pct": 0.4051,
+        "clean_test_fpr_at_cal_1pct": 0.0022,
+        "paraphrase_auroc": 0.768,
+        "paraphrase_ai_recall": 0.6081,
+        "pre2022_ood_fpr": 0.005,
+        "pre2022_ood_cp95_upper": 0.0129
+      }
+    }
+  },
+  "scales": {
+    "0.5b": {
+      "models": [
+        "Qwen/Qwen2.5-0.5B",
+        "Qwen/Qwen2.5-0.5B-Instruct"
+      ],
+      "dtype": "float16",
+      "elapsed_seconds": null,
+      "statistics": {
+        "binoculars": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": -0.88354,
+            "cal_tpr_at_1pct": 0.5591,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": -0.9241,
+            "cal_tpr_at_5pct": 0.714,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.853,
+            "tpr_at_cal_1pct_thr": 0.5625,
+            "fpr_at_cal_1pct_thr": 0.0066,
+            "fpr_cp_95_upper": 0.0169,
+            "tpr_at_cal_5pct_thr": 0.7315,
+            "fpr_at_cal_5pct_thr": 0.0394,
+            "auroc_by_domain": {
+              "abstracts": 0.889,
+              "books": 0.8582,
+              "news": 0.8188
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9248,
+              "cohere-chat": 0.9631,
+              "gpt4": 0.7919,
+              "llama-chat": 0.9038,
+              "mistral-chat": 0.8981,
+              "mpt-chat": 0.6714
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8726,
+            "ai_recall_at_cal_1pct_thr": 0.6813,
+            "human_flagged_at_cal_1pct_thr": 0.1018
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 8,
+            "fpr_at_cal_1pct_thr": 0.0133,
+            "fpr_cp_95_upper": 0.0239,
+            "flagged_at_cal_5pct_thr": 43,
+            "fpr_at_cal_5pct_thr": 0.0717,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 2,
+                "fpr": 0.02,
+                "cp_95_upper": 0.0616
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 2,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0311
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 4,
+                "fpr": 0.0133,
+                "cp_95_upper": 0.0303
+              }
+            }
+          }
+        },
+        "fast_detect_pair": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 2.28636,
+            "cal_tpr_at_1pct": 0.5118,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 1.49892,
+            "cal_tpr_at_5pct": 0.6667,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8481,
+            "tpr_at_cal_1pct_thr": 0.4907,
+            "fpr_at_cal_1pct_thr": 0.0066,
+            "fpr_cp_95_upper": 0.0169,
+            "tpr_at_cal_5pct_thr": 0.6898,
+            "fpr_at_cal_5pct_thr": 0.0547,
+            "auroc_by_domain": {
+              "abstracts": 0.882,
+              "books": 0.8589,
+              "news": 0.8146
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9224,
+              "cohere-chat": 0.957,
+              "gpt4": 0.7881,
+              "llama-chat": 0.9024,
+              "mistral-chat": 0.8918,
+              "mpt-chat": 0.6623
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8126,
+            "ai_recall_at_cal_1pct_thr": 0.6447,
+            "human_flagged_at_cal_1pct_thr": 0.2036
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 27,
+            "fpr_at_cal_5pct_thr": 0.045,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        },
+        "fast_detect_base": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 2.20448,
+            "cal_tpr_at_1pct": 0.4581,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 1.45924,
+            "cal_tpr_at_5pct": 0.6151,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8299,
+            "tpr_at_cal_1pct_thr": 0.4236,
+            "fpr_at_cal_1pct_thr": 0.0066,
+            "fpr_cp_95_upper": 0.0169,
+            "tpr_at_cal_5pct_thr": 0.6319,
+            "fpr_at_cal_5pct_thr": 0.0416,
+            "auroc_by_domain": {
+              "abstracts": 0.8683,
+              "books": 0.8395,
+              "news": 0.7985
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.901,
+              "cohere-chat": 0.9525,
+              "gpt4": 0.7395,
+              "llama-chat": 0.8927,
+              "mistral-chat": 0.885,
+              "mpt-chat": 0.6476
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.7965,
+            "ai_recall_at_cal_1pct_thr": 0.6044,
+            "human_flagged_at_cal_1pct_thr": 0.1855
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 26,
+            "fpr_at_cal_5pct_thr": 0.0433,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        },
+        "fast_detect_inst": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 1.7802,
+            "cal_tpr_at_1pct": 0.5011,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 0.98313,
+            "cal_tpr_at_5pct": 0.6817,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8501,
+            "tpr_at_cal_1pct_thr": 0.4815,
+            "fpr_at_cal_1pct_thr": 0.0066,
+            "fpr_cp_95_upper": 0.0169,
+            "tpr_at_cal_5pct_thr": 0.6736,
+            "fpr_at_cal_5pct_thr": 0.0481,
+            "auroc_by_domain": {
+              "abstracts": 0.8769,
+              "books": 0.8685,
+              "news": 0.815
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9356,
+              "cohere-chat": 0.9559,
+              "gpt4": 0.783,
+              "llama-chat": 0.9091,
+              "mistral-chat": 0.892,
+              "mpt-chat": 0.6609
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8094,
+            "ai_recall_at_cal_1pct_thr": 0.6007,
+            "human_flagged_at_cal_1pct_thr": 0.1418
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 2,
+            "fpr_at_cal_1pct_thr": 0.0033,
+            "fpr_cp_95_upper": 0.0105,
+            "flagged_at_cal_5pct_thr": 15,
+            "fpr_at_cal_5pct_thr": 0.025,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0295
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        },
+        "lastde_inst": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": -0.93747,
+            "cal_tpr_at_1pct": 0.3699,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": -1.25488,
+            "cal_tpr_at_5pct": 0.7763,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.887,
+            "tpr_at_cal_1pct_thr": 0.3264,
+            "fpr_at_cal_1pct_thr": 0.0088,
+            "fpr_cp_95_upper": 0.0199,
+            "tpr_at_cal_5pct_thr": 0.7222,
+            "fpr_at_cal_5pct_thr": 0.0547,
+            "auroc_by_domain": {
+              "abstracts": 0.8383,
+              "books": 0.9538,
+              "news": 0.8754
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9798,
+              "cohere-chat": 0.8719,
+              "gpt4": 0.8388,
+              "llama-chat": 0.9904,
+              "mistral-chat": 0.9495,
+              "mpt-chat": 0.7089
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.7513,
+            "ai_recall_at_cal_1pct_thr": 0.0293,
+            "human_flagged_at_cal_1pct_thr": 0.0036
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 19,
+            "fpr_at_cal_1pct_thr": 0.0317,
+            "fpr_cp_95_upper": 0.0461,
+            "flagged_at_cal_5pct_thr": 198,
+            "fpr_at_cal_5pct_thr": 0.33,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0295
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 19,
+                "fpr": 0.0633,
+                "cp_95_upper": 0.0915
+              }
+            }
+          }
+        },
+        "lastde_plus": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 0.94495,
+            "cal_tpr_at_1pct": 0.5226,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 0.52104,
+            "cal_tpr_at_5pct": 0.6882,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8505,
+            "tpr_at_cal_1pct_thr": 0.5,
+            "fpr_at_cal_1pct_thr": 0.0066,
+            "fpr_cp_95_upper": 0.0169,
+            "tpr_at_cal_5pct_thr": 0.6852,
+            "fpr_at_cal_5pct_thr": 0.0503,
+            "auroc_by_domain": {
+              "abstracts": 0.8765,
+              "books": 0.8678,
+              "news": 0.8156
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9362,
+              "cohere-chat": 0.9565,
+              "gpt4": 0.7837,
+              "llama-chat": 0.9094,
+              "mistral-chat": 0.8929,
+              "mpt-chat": 0.6601
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8178,
+            "ai_recall_at_cal_1pct_thr": 0.6264,
+            "human_flagged_at_cal_1pct_thr": 0.1564
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 14,
+            "fpr_at_cal_5pct_thr": 0.0233,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        }
+      }
+    },
+    "1.5b": {
+      "models": [
+        "Qwen/Qwen2.5-1.5B",
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "dtype": "float16",
+      "elapsed_seconds": 2146.0,
+      "statistics": {
+        "binoculars": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": -0.88823,
+            "cal_tpr_at_1pct": 0.5097,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": -0.91987,
+            "cal_tpr_at_5pct": 0.5935,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8464,
+            "tpr_at_cal_1pct_thr": 0.5162,
+            "fpr_at_cal_1pct_thr": 0.0044,
+            "fpr_cp_95_upper": 0.0137,
+            "tpr_at_cal_5pct_thr": 0.6134,
+            "fpr_at_cal_5pct_thr": 0.0263,
+            "auroc_by_domain": {
+              "abstracts": 0.8863,
+              "books": 0.8569,
+              "news": 0.808
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9284,
+              "cohere-chat": 0.9434,
+              "gpt4": 0.809,
+              "llama-chat": 0.8574,
+              "mistral-chat": 0.8876,
+              "mpt-chat": 0.6851
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8827,
+            "ai_recall_at_cal_1pct_thr": 0.7216,
+            "human_flagged_at_cal_1pct_thr": 0.0691
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 8,
+            "fpr_at_cal_1pct_thr": 0.0133,
+            "fpr_cp_95_upper": 0.0239,
+            "flagged_at_cal_5pct_thr": 23,
+            "fpr_at_cal_5pct_thr": 0.0383,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 2,
+                "fpr": 0.02,
+                "cp_95_upper": 0.0616
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 3,
+                "fpr": 0.015,
+                "cp_95_upper": 0.0383
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 3,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0256
+              }
+            }
+          }
+        },
+        "fast_detect_pair": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 2.14697,
+            "cal_tpr_at_1pct": 0.4237,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 1.40528,
+            "cal_tpr_at_5pct": 0.5806,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8414,
+            "tpr_at_cal_1pct_thr": 0.4213,
+            "fpr_at_cal_1pct_thr": 0.0022,
+            "fpr_cp_95_upper": 0.0103,
+            "tpr_at_cal_5pct_thr": 0.5856,
+            "fpr_at_cal_5pct_thr": 0.0503,
+            "auroc_by_domain": {
+              "abstracts": 0.8793,
+              "books": 0.8604,
+              "news": 0.8029
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9257,
+              "cohere-chat": 0.9358,
+              "gpt4": 0.8084,
+              "llama-chat": 0.8566,
+              "mistral-chat": 0.881,
+              "mpt-chat": 0.6733
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.822,
+            "ai_recall_at_cal_1pct_thr": 0.6484,
+            "human_flagged_at_cal_1pct_thr": 0.1745
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 24,
+            "fpr_at_cal_5pct_thr": 0.04,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        },
+        "fast_detect_base": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 1.93489,
+            "cal_tpr_at_1pct": 0.4301,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 1.32424,
+            "cal_tpr_at_5pct": 0.5527,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8279,
+            "tpr_at_cal_1pct_thr": 0.4282,
+            "fpr_at_cal_1pct_thr": 0.0022,
+            "fpr_cp_95_upper": 0.0103,
+            "tpr_at_cal_5pct_thr": 0.5579,
+            "fpr_at_cal_5pct_thr": 0.0503,
+            "auroc_by_domain": {
+              "abstracts": 0.8704,
+              "books": 0.8551,
+              "news": 0.7831
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9138,
+              "cohere-chat": 0.9309,
+              "gpt4": 0.7665,
+              "llama-chat": 0.8419,
+              "mistral-chat": 0.8755,
+              "mpt-chat": 0.6731
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.8048,
+            "ai_recall_at_cal_1pct_thr": 0.652,
+            "human_flagged_at_cal_1pct_thr": 0.2109
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 4,
+            "fpr_at_cal_1pct_thr": 0.0067,
+            "fpr_cp_95_upper": 0.0152,
+            "flagged_at_cal_5pct_thr": 22,
+            "fpr_at_cal_5pct_thr": 0.0367,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 3,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0256
+              }
+            }
+          }
+        },
+        "fast_detect_inst": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 1.64071,
+            "cal_tpr_at_1pct": 0.4194,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 0.9609,
+            "cal_tpr_at_5pct": 0.5785,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8128,
+            "tpr_at_cal_1pct_thr": 0.4213,
+            "fpr_at_cal_1pct_thr": 0.0022,
+            "fpr_cp_95_upper": 0.0103,
+            "tpr_at_cal_5pct_thr": 0.581,
+            "fpr_at_cal_5pct_thr": 0.0591,
+            "auroc_by_domain": {
+              "abstracts": 0.8455,
+              "books": 0.8506,
+              "news": 0.7651
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9243,
+              "cohere-chat": 0.8998,
+              "gpt4": 0.7395,
+              "llama-chat": 0.8527,
+              "mistral-chat": 0.844,
+              "mpt-chat": 0.6496
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.7571,
+            "ai_recall_at_cal_1pct_thr": 0.6007,
+            "human_flagged_at_cal_1pct_thr": 0.2436
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 30,
+            "fpr_at_cal_5pct_thr": 0.05,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        },
+        "lastde_inst": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": -0.75854,
+            "cal_tpr_at_1pct": 0.3376,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": -1.10004,
+            "cal_tpr_at_5pct": 0.7957,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8873,
+            "tpr_at_cal_1pct_thr": 0.3287,
+            "fpr_at_cal_1pct_thr": 0.0044,
+            "fpr_cp_95_upper": 0.0137,
+            "tpr_at_cal_5pct_thr": 0.7593,
+            "fpr_at_cal_5pct_thr": 0.0591,
+            "auroc_by_domain": {
+              "abstracts": 0.8311,
+              "books": 0.9589,
+              "news": 0.88
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9814,
+              "cohere-chat": 0.8713,
+              "gpt4": 0.8187,
+              "llama-chat": 0.9938,
+              "mistral-chat": 0.9411,
+              "mpt-chat": 0.7337
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.7345,
+            "ai_recall_at_cal_1pct_thr": 0.0037,
+            "human_flagged_at_cal_1pct_thr": 0.0
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 13,
+            "fpr_at_cal_1pct_thr": 0.0217,
+            "fpr_cp_95_upper": 0.0342,
+            "flagged_at_cal_5pct_thr": 201,
+            "fpr_at_cal_5pct_thr": 0.335,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0295
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 13,
+                "fpr": 0.0433,
+                "cp_95_upper": 0.068
+              }
+            }
+          }
+        },
+        "lastde_plus": {
+          "cal_thresholds": {
+            "thr_1pct_fpr": 0.93148,
+            "cal_tpr_at_1pct": 0.4151,
+            "cal_fpr_at_1pct": 0.009,
+            "thr_5pct_fpr": 0.53832,
+            "cal_tpr_at_5pct": 0.5763,
+            "cal_fpr_at_5pct": 0.0497
+          },
+          "clean_test": {
+            "auroc": 0.8129,
+            "tpr_at_cal_1pct_thr": 0.4051,
+            "fpr_at_cal_1pct_thr": 0.0022,
+            "fpr_cp_95_upper": 0.0103,
+            "tpr_at_cal_5pct_thr": 0.5718,
+            "fpr_at_cal_5pct_thr": 0.0547,
+            "auroc_by_domain": {
+              "abstracts": 0.846,
+              "books": 0.8501,
+              "news": 0.7654
+            },
+            "auroc_by_model": {
+              "chatgpt": 0.9243,
+              "cohere-chat": 0.8994,
+              "gpt4": 0.7402,
+              "llama-chat": 0.8531,
+              "mistral-chat": 0.8442,
+              "mpt-chat": 0.6495
+            }
+          },
+          "paraphrase_test": {
+            "auroc": 0.768,
+            "ai_recall_at_cal_1pct_thr": 0.6081,
+            "human_flagged_at_cal_1pct_thr": 0.2145
+          },
+          "pre2022_human_ood": {
+            "n": 600,
+            "flagged_at_cal_1pct_thr": 3,
+            "fpr_at_cal_1pct_thr": 0.005,
+            "fpr_cp_95_upper": 0.0129,
+            "flagged_at_cal_5pct_thr": 29,
+            "fpr_at_cal_5pct_thr": 0.0483,
+            "by_domain_at_cal_1pct_thr": {
+              "arxiv_cs": {
+                "n": 100,
+                "flagged": 1,
+                "fpr": 0.01,
+                "cp_95_upper": 0.0466
+              },
+              "arxiv_non_cs": {
+                "n": 200,
+                "flagged": 0,
+                "fpr": 0.0,
+                "cp_95_upper": 0.0149
+              },
+              "pubmed_biomed": {
+                "n": 300,
+                "flagged": 2,
+                "fpr": 0.0067,
+                "cp_95_upper": 0.0208
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
