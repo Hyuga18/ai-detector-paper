@@ -1,0 +1,476 @@
+{
+  "ticket": "AD-14",
+  "seed": 13,
+  "hygiene_applied": true,
+  "minhash_config": {
+    "shingle_k": 5,
+    "num_perm": 128,
+    "num_bands": 32,
+    "rows_per_band": 4,
+    "prime": 2147483647,
+    "exact_jaccard_threshold": 0.5
+  },
+  "outputs": {
+    "calibration_pool": {
+      "path": "data/calibration_pool.jsonl",
+      "rows": 4200,
+      "corpus_sha256": "aaa5b3cde37d8c7f709947b7165da0d28023d662dc8fd57eb58b3b83e947815d"
+    },
+    "raid_expanded": {
+      "path": "data/raid_expanded.jsonl",
+      "rows": 3925,
+      "corpus_sha256": "f8b5b8c99824573e78a51b9feae784e338b3b9660957843c9320960d7c91e271"
+    }
+  },
+  "invariants": {
+    "cross_split_source_overlaps": 0,
+    "calibration_pool_internal_near_duplicates": 0,
+    "cross_split_near_duplicates": 0,
+    "academic_vs_raid_near_duplicates": 0,
+    "ellipse_prompt_overlap": 0
+  },
+  "dedup_stats": {
+    "general_internal_dropped": 12,
+    "pubmed_dropped_vs_raid": 0,
+    "pubmed_dropped_internal": 0,
+    "arxiv_dropped_vs_raid_or_pubmed": 0,
+    "arxiv_dropped_internal": 0,
+    "ellipse_filter": {
+      "raw_rows": 3911,
+      "dropped_anon_placeholder": 552,
+      "dropped_short_or_empty": 10,
+      "kept_before_dedup": 3349
+    },
+    "ellipse_dropped_vs_other_strata": 0,
+    "ellipse_dropped_internal": 26,
+    "raid_drops": {
+      "dropped_duplicate_id": 0,
+      "dropped_reserved_source_overlap": 1819,
+      "dropped_paraphrase_train_or_val_overlap": 141,
+      "dropped_near_dup_vs_general_pool": 7,
+      "dropped_cross_split_near_dup": 3
+    },
+    "legacy_raid_reference_docs": 2406
+  },
+  "calibration_pool_strata": {
+    "academic_stem": {
+      "total_n": 1400,
+      "splits": {
+        "cal": {
+          "n": 1000,
+          "unique_groups": 1000,
+          "cp95_upper_at_zero_fp": 0.00299,
+          "by_domain": {
+            "arxiv_cs": 250,
+            "arxiv_non_cs": 250,
+            "pubmed_biomed": 500
+          },
+          "by_length_bin": {
+            "150_299": 692,
+            "300_plus": 57,
+            "under_150": 251
+          },
+          "word_count_median": 199,
+          "word_count_min": 80,
+          "word_count_max": 471,
+          "hygiene_notice_count": 0
+        },
+        "locked_ood_test": {
+          "n": 400,
+          "unique_groups": 400,
+          "cp95_upper_at_zero_fp": 0.00746,
+          "by_domain": {
+            "arxiv_cs": 100,
+            "arxiv_non_cs": 100,
+            "pubmed_biomed": 200
+          },
+          "by_length_bin": {
+            "150_299": 280,
+            "300_plus": 27,
+            "under_150": 93
+          },
+          "word_count_median": 199,
+          "word_count_min": 84,
+          "word_count_max": 676,
+          "hygiene_notice_count": 0
+        }
+      },
+      "arxiv_by_year": {
+        "2017": 140,
+        "2018": 140,
+        "2019": 140,
+        "2020": 140,
+        "2021": 140
+      },
+      "arxiv_distinct_year_months": 38
+    },
+    "student_l2": {
+      "total_n": 1400,
+      "splits": {
+        "cal": {
+          "n": 1000,
+          "unique_groups": 33,
+          "cp95_upper_at_zero_fp": 0.00299,
+          "by_domain": {
+            "ellipse_ell": 1000
+          },
+          "by_length_bin": {
+            "150_299": 280,
+            "300_plus": 696,
+            "under_150": 24
+          },
+          "word_count_median": 378,
+          "word_count_min": 82,
+          "word_count_max": 1260,
+          "hygiene_notice_count": 0
+        },
+        "locked_ood_test": {
+          "n": 400,
+          "unique_groups": 11,
+          "cp95_upper_at_zero_fp": 0.00746,
+          "by_domain": {
+            "ellipse_ell": 400
+          },
+          "by_length_bin": {
+            "150_299": 114,
+            "300_plus": 275,
+            "under_150": 11
+          },
+          "word_count_median": 373,
+          "word_count_min": 99,
+          "word_count_max": 972,
+          "hygiene_notice_count": 0
+        }
+      },
+      "ellipse_total_prompts": 44,
+      "ellipse_cal_prompts": 33,
+      "ellipse_ood_prompts": 11,
+      "ellipse_overall_distribution": {
+        "1.0": 1,
+        "1.5": 7,
+        "2.0": 98,
+        "2.5": 258,
+        "3.0": 505,
+        "3.5": 267,
+        "4.0": 210,
+        "4.5": 44,
+        "5.0": 10
+      }
+    },
+    "general": {
+      "total_n": 1400,
+      "splits": {
+        "cal": {
+          "n": 1000,
+          "unique_groups": 1000,
+          "cp95_upper_at_zero_fp": 0.00299,
+          "by_domain": {
+            "books": 200,
+            "news": 200,
+            "reddit": 200,
+            "reviews": 200,
+            "wiki": 200
+          },
+          "by_length_bin": {
+            "150_299": 608,
+            "300_plus": 292,
+            "under_150": 100
+          },
+          "word_count_median": 218,
+          "word_count_min": 80,
+          "word_count_max": 4440,
+          "hygiene_notice_count": 0
+        },
+        "locked_ood_test": {
+          "n": 400,
+          "unique_groups": 400,
+          "cp95_upper_at_zero_fp": 0.00746,
+          "by_domain": {
+            "books": 80,
+            "news": 80,
+            "reddit": 80,
+            "reviews": 80,
+            "wiki": 80
+          },
+          "by_length_bin": {
+            "150_299": 252,
+            "300_plus": 108,
+            "under_150": 40
+          },
+          "word_count_median": 214,
+          "word_count_min": 82,
+          "word_count_max": 1756,
+          "hygiene_notice_count": 0
+        }
+      }
+    }
+  },
+  "raid_expanded_summary": {
+    "total_n": 3925,
+    "unique_source_ids": 2634,
+    "domains": [
+      "abstracts",
+      "books",
+      "news",
+      "reddit",
+      "reviews",
+      "wiki"
+    ],
+    "non_paraphrase_attacks": [
+      "alternative_spelling",
+      "article_deletion",
+      "homoglyph",
+      "insert_paragraphs",
+      "number",
+      "perplexity_misspelling",
+      "synonym",
+      "upper_lower",
+      "whitespace",
+      "zero_width_space"
+    ],
+    "splits": {
+      "train": {
+        "n": 2052,
+        "human_n": 1004,
+        "ai_n": 1048,
+        "unique_source_ids": 1384,
+        "by_domain": {
+          "abstracts": 351,
+          "books": 353,
+          "news": 295,
+          "reddit": 302,
+          "reviews": 368,
+          "wiki": 383
+        },
+        "by_domain_human": {
+          "abstracts": 147,
+          "books": 183,
+          "news": 167,
+          "reddit": 155,
+          "reviews": 176,
+          "wiki": 176
+        },
+        "by_domain_ai": {
+          "abstracts": 204,
+          "books": 170,
+          "news": 128,
+          "reddit": 147,
+          "reviews": 192,
+          "wiki": 207
+        },
+        "by_attack": {
+          "alternative_spelling": 62,
+          "article_deletion": 44,
+          "homoglyph": 47,
+          "insert_paragraphs": 38,
+          "none": 1558,
+          "number": 51,
+          "perplexity_misspelling": 34,
+          "synonym": 48,
+          "upper_lower": 45,
+          "whitespace": 47,
+          "zero_width_space": 78
+        },
+        "by_model": {
+          "chatgpt": 172,
+          "cohere-chat": 148,
+          "gpt4": 179,
+          "human": 1004,
+          "llama-chat": 203,
+          "mistral-chat": 182,
+          "mpt-chat": 164
+        },
+        "hygiene_notice_count": 126
+      },
+      "val_cal": {
+        "n": 676,
+        "human_n": 321,
+        "ai_n": 355,
+        "unique_source_ids": 459,
+        "by_domain": {
+          "abstracts": 121,
+          "books": 116,
+          "news": 111,
+          "reddit": 108,
+          "reviews": 113,
+          "wiki": 107
+        },
+        "by_domain_human": {
+          "abstracts": 61,
+          "books": 51,
+          "news": 57,
+          "reddit": 52,
+          "reviews": 62,
+          "wiki": 38
+        },
+        "by_domain_ai": {
+          "abstracts": 60,
+          "books": 65,
+          "news": 54,
+          "reddit": 56,
+          "reviews": 51,
+          "wiki": 69
+        },
+        "by_attack": {
+          "alternative_spelling": 22,
+          "article_deletion": 24,
+          "homoglyph": 25,
+          "insert_paragraphs": 11,
+          "none": 502,
+          "number": 22,
+          "perplexity_misspelling": 17,
+          "synonym": 8,
+          "upper_lower": 6,
+          "whitespace": 13,
+          "zero_width_space": 26
+        },
+        "by_model": {
+          "chatgpt": 63,
+          "cohere-chat": 51,
+          "gpt4": 56,
+          "human": 321,
+          "llama-chat": 64,
+          "mistral-chat": 58,
+          "mpt-chat": 63
+        },
+        "hygiene_notice_count": 51
+      },
+      "test": {
+        "n": 718,
+        "human_n": 325,
+        "ai_n": 393,
+        "unique_source_ids": 462,
+        "by_domain": {
+          "abstracts": 125,
+          "books": 132,
+          "news": 122,
+          "reddit": 119,
+          "reviews": 94,
+          "wiki": 126
+        },
+        "by_domain_human": {
+          "abstracts": 50,
+          "books": 63,
+          "news": 54,
+          "reddit": 60,
+          "reviews": 47,
+          "wiki": 51
+        },
+        "by_domain_ai": {
+          "abstracts": 75,
+          "books": 69,
+          "news": 68,
+          "reddit": 59,
+          "reviews": 47,
+          "wiki": 75
+        },
+        "by_attack": {
+          "alternative_spelling": 12,
+          "article_deletion": 16,
+          "homoglyph": 23,
+          "insert_paragraphs": 19,
+          "none": 536,
+          "number": 11,
+          "perplexity_misspelling": 13,
+          "synonym": 23,
+          "upper_lower": 16,
+          "whitespace": 25,
+          "zero_width_space": 24
+        },
+        "by_model": {
+          "chatgpt": 59,
+          "cohere-chat": 49,
+          "gpt4": 59,
+          "human": 325,
+          "llama-chat": 95,
+          "mistral-chat": 56,
+          "mpt-chat": 75
+        },
+        "hygiene_notice_count": 47
+      },
+      "paraphrase_test": {
+        "n": 479,
+        "human_n": 205,
+        "ai_n": 274,
+        "unique_source_ids": 347,
+        "by_domain": {
+          "abstracts": 181,
+          "books": 31,
+          "news": 24,
+          "reddit": 60,
+          "reviews": 126,
+          "wiki": 57
+        },
+        "by_domain_human": {
+          "abstracts": 117,
+          "reviews": 88
+        },
+        "by_domain_ai": {
+          "abstracts": 64,
+          "books": 31,
+          "news": 24,
+          "reddit": 60,
+          "reviews": 38,
+          "wiki": 57
+        },
+        "by_attack": {
+          "paraphrase": 479
+        },
+        "by_model": {
+          "chatgpt": 10,
+          "cohere-chat": 16,
+          "gpt4": 78,
+          "human": 205,
+          "llama-chat": 86,
+          "mistral-chat": 65,
+          "mpt-chat": 19
+        },
+        "hygiene_notice_count": 0
+      }
+    }
+  },
+  "licenses": {
+    "liamdugan/raid": {
+      "license": "MIT",
+      "provenance": "ACL 2024 human sources across 6 English prose domains + 6 chat models + 11 attacks",
+      "url": "https://huggingface.co/datasets/liamdugan/raid",
+      "citation": "Dugan et al. (ACL 2024), RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors",
+      "app_status": "Permissive (research + public app)"
+    },
+    "qiaojin/PubMedQA:pqa_unlabeled": {
+      "license": "MIT",
+      "provenance": "Strictly pre-2019 peer-reviewed PubMed biomedical abstracts (EMNLP 2019)",
+      "url": "https://huggingface.co/datasets/qiaojin/PubMedQA",
+      "citation": "Jin et al. (EMNLP-IJCNLP 2019), PubMedQA: A Dataset for Biomedical Research Question Answering",
+      "app_status": "Permissive (research + public app)"
+    },
+    "gfissore/arxiv-abstracts-2021": {
+      "license": "CC0-1.0",
+      "provenance": "Strictly pre-2022 arXiv abstracts stratified evenly across 2017-2021 (YYMM IDs)",
+      "url": "https://huggingface.co/datasets/gfissore/arxiv-abstracts-2021",
+      "citation": "arXiv.org bulk metadata snapshot through Dec 2021 (Cornell University)",
+      "app_status": "Permissive (research + public app)"
+    },
+    "scrosseye/ELLIPSE-Corpus": {
+      "license": "CC-BY-4.0",
+      "provenance": "Pre-Nov-2022 US grades 8-12 ELL standardized-test essays (Kaggle Feedback Prize Aug-Nov 2022)",
+      "url": "https://github.com/scrosseye/ELLIPSE-Corpus",
+      "citation": "Crossley et al. (2023), International Journal of Learner Corpus Research 9(2): 248-269",
+      "app_status": "Permissive with attribution (research + public app)"
+    },
+    "ELI-Data-Mining-Group/PELIC-dataset": {
+      "license": "CC-BY-NC-ND-4.0",
+      "provenance": "Pre-2020 University of Pittsburgh ESL learner corpus (Zenodo 2020)",
+      "url": "https://github.com/ELI-Data-Mining-Group/PELIC-dataset",
+      "citation": "Juffs, Han, & Naismith (2020), Zenodo doi:10.5281/zenodo.3991977",
+      "app_status": "Excluded from AD-14; deferred strictly to non-commercial eval in AD-20"
+    },
+    "ICNALE/WE": {
+      "license": "CC-BY-NC-ND-3.0",
+      "provenance": "Asian university L2 English written essays (requires academic registration)",
+      "url": "http://language.sakura.ne.jp/icnale.html",
+      "citation": "Ishikawa (2013/2023), The ICNALE Guide",
+      "app_status": "Excluded from AD-14; deferred pending manual registration in AD-20"
+    }
+  }
+}
