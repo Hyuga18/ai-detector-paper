@@ -87,6 +87,21 @@ Scored all `2,945` unique documents after `hygiene.clean_hygiene()` using `Qwen2
 
 *\*Note on Lastde heuristics:* `lastde_inst` and `lastde_plus` in `zeroshot.py` are single-pass approximations inspired by Xu et al. (ICLR 2025). They mean-center token log-likelihoods before phase-space delay embedding, average MDE across scales with `np.mean` (`embed_size=4, epsilon=8, tau_prime=15`) instead of dispersion aggregation, and compute `mean_ll_inst / (1.0 + agg_mde)` and `fast_detect_inst / (1.0 + agg_mde)` without multi-sample conditional token resampling. Because `mean_ll_inst <= 0` while `fast_detect_inst` is signed, higher `agg_mde` shifts `lastde_inst` and negative `fast_detect_inst` upward toward 0 while shrinking positive `fast_detect_inst` downward toward 0. The raw components (`mean_ll_inst`, `fast_detect_inst`, `agg_mde`) are saved in each score cache so alternative combinations can be tested without re-running MPS inference.
 
+### 5. Expanded RAID and v1 human calibration pool (`build_calibration_pool.py`)
+
+`build_calibration_pool.py` assembles two permissive-licensed, hygiene-cleaned, MinHash-deduplicated datasets without modifying legacy `data/raid_sample.jsonl` or `data/pre2022_human.jsonl` (`results/calibration_pool_manifest.json`). Step 0 hygiene preserves `\n\n` paragraph breaks (matching `eval_zeroshot_scaling.py` and keeping RAID `insert_paragraphs` attacks intact). Deduplication uses 128-permutation LSH (`32` bands of `4` rows, 5-word lowercase alphanumeric shingles) with exact Jaccard verification (`>= 0.50`) plus exact normalized SHA-256 and 120-character prefix checks; external human strata (`academic_stem` and `student_l2`) are also checked against the `2,406` legacy RAID reference rows.
+
+| Dataset / Stratum | Sources & licenses | `cal` n (CP95 @0 FP) | `locked_ood_test` n (CP95 @0 FP) | Grouping & stratification | Clean hygiene notices |
+|---|---|---:|---:|---|---:|
+| `academic_stem` | `PubMedQA:pqa_unlabeled` (MIT), `arxiv-abstracts-2021` (CC0-1.0) | 1,000 (0.00299) | 400 (0.00746) | 700 PubMed + 700 arXiv (`140`/yr across 2017 to 2021, 38 year-months, 50/50 CS vs non-CS) | 0 / 1,400 |
+| `student_l2` | `ELLIPSE-Corpus` train split (CC-BY-4.0, pre-Nov-2022 ELL grades 8 to 12) | 1,000 (0.00299) | 400 (0.00746) | 44 distinct prompts (`33` `cal`, `11` `locked_ood_test`, `0` overlap); `Overall` `1.0` to `5.0` | 0 / 1,400 |
+| `general` | `liamdugan/raid` clean `human` (MIT) | 1,000 (0.00299) | 400 (0.00746) | `200` `cal` + `80` OOD per domain (`books`, `news`, `reddit`, `reviews`, `wiki`) | 0 / 1,400 |
+
+- **Expanded RAID (`data/raid_expanded.jsonl`, `3,925` rows, `2,634` unique `source_id`s):** covers all 6 English prose domains (`abstracts`, `books`, `news`, `reddit`, `reviews`, `wiki`; excludes `poetry`, `recipes`, and non-English/code `extra`), 6 chat models plus human, clean text, 10 non-paraphrase attacks, and held-out `paraphrase_test`. Strict `GroupShuffleSplit(groups=source_id)` yields `train = 2,052` (`1,004` human, `1,048` AI), `val_cal = 676` (`321` human, `355` AI), `test = 718` (`325` human, `393` AI), and `paraphrase_test = 479` (`205` human, `274` AI).
+- **Verified zero leakage and dedup drops:** `0` cross-split `source_id` overlaps, `0` internal `calibration_pool` near-duplicates, `0` cross-split near-duplicates, `0` `academic_stem` overlaps against RAID (expanded or legacy), and `0` ELLIPSE prompt overlaps. Filtering removed `552` raw anonymization-placeholder essays, `10` short/empty essays, `26` internal ELLIPSE near-duplicates, `12` internal `general` near-duplicates, `1,819` reserved `general` `source_id` rows from RAID, `141` paraphrase rows overlapping `train`/`val_cal`, `7` RAID rows near-duplicating `general`, and `3` cross-split RAID near-duplicates.
+- **License and coverage notes:** non-commercial corpora (`PELIC`, CC-BY-NC-ND-4.0; `ICNALE`, CC-BY-NC-ND-3.0) stay out of `AD-14` (`PELIC` is reserved strictly for research-only L2 checks in `AD-20`). In `paraphrase_test`, AI paraphrases span all 6 domains while the `205` human paraphrase rows come from `abstracts` and `reviews` (`by_domain_human` / `by_domain_ai` in `results/calibration_pool_manifest.json`), and AI counts are uneven across models (`chatgpt = 10`, `cohere-chat = 16`, `mpt-chat = 19`, `mistral-chat = 65`, `gpt4 = 78`, `llama-chat = 86`), because narrow blocks fell outside the initial HTTP range probe grid.
+- **Hygiene recall check:** `0 / 4,200` false alerts on `calibration_pool.jsonl`; `224` integrity notices across `raid_expanded.jsonl` (`223` `homoglyph` / `zero_width_space` rows plus `1` clean human `wiki` row with `6` anomalous characters).
+
 ## Repository layout
 
 | File | Purpose |
@@ -100,7 +115,8 @@ Scored all `2,945` unique documents after `hygiene.clean_hygiene()` using `Qwen2
 | `eval_hygiene_ablation.py` | Clean-human false-alert check and SilverSpeak-style homoglyph / zero-width ablation harness |
 | `zeroshot.py` | Unified zero-shot scoring (Binoculars, analytic Fast-DetectGPT, and mean-centered Lastde MDE) |
 | `eval_zeroshot_scaling.py` | Leak-free `0.5b` / `1.5b` zero-shot scaling evaluation with atomic checkpoints and Clopper-Pearson bounds |
-| `tests/` | Unit tests for pre-2022 filtering/metrics, unicode hygiene, and zero-shot scoring (`unittest`) |
+| `build_calibration_pool.py` | Expanded 6-domain RAID + `4,200`-doc human calibration pool builder with MinHash LSH dedup and manifest |
+| `tests/` | Unit tests for pre-2022 filtering/metrics, unicode hygiene, zero-shot scoring, and calibration pool (`unittest`) |
 | `results/` | Committed JSON outputs from every verified experiment run |
 
 Large caches (`data/`) and trained weights (`models/`) are gitignored and regenerated by the scripts.
@@ -121,10 +137,11 @@ uv run python baseline_ppl.py
 uv run python baseline_binoculars.py
 uv run python train_roberta.py
 
-# Reproduce pre-2022 human OOD audit, hygiene ablation, and zero-shot scaling
+# Reproduce pre-2022 human OOD audit, hygiene ablation, zero-shot scaling, and v1 calibration pool
 uv run python eval_pre2022_human.py
 uv run python eval_hygiene_ablation.py
 uv run python eval_zeroshot_scaling.py --scales 0.5b 1.5b
+uv run python build_calibration_pool.py
 ```
 
 Copy `.env.example` to `.env` only when running the upcoming Gemini frontier test-set script (never commit `.env`).
