@@ -1,0 +1,27 @@
+{
+  "models": [
+    "Qwen/Qwen2.5-0.5B",
+    "Qwen/Qwen2.5-0.5B-Instruct"
+  ],
+  "n_test": 540,
+  "n_paraphrase": 604,
+  "clean_auroc": 0.8893964334705075,
+  "clean_tpr_at_1pct_fpr": 0.5481481481481482,
+  "clean_fpr_at_threshold": 0.007407407407407408,
+  "paraphrase_auroc": 0.876546052631579,
+  "paraphrase_ai_recall_at_threshold": 0.7203947368421053,
+  "paraphrase_human_fpr_at_threshold": 0.14333333333333334,
+  "clean_auroc_by_domain": {
+    "abstracts": 0.92,
+    "books": 0.8990123456790124,
+    "news": 0.8637037037037036
+  },
+  "clean_auroc_by_model": {
+    "chatgpt": 0.9438397581254724,
+    "cohere-chat": 0.9790123456790123,
+    "gpt4": 0.76304012345679,
+    "llama-chat": 0.929549114331723,
+    "mistral-chat": 0.9036231884057971,
+    "mpt-chat": 0.8158594491927825
+  }
+}

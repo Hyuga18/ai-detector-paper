@@ -1,0 +1,444 @@
+{
+  "n_total": 600,
+  "counts_by_domain": {
+    "arxiv_cs": 100,
+    "arxiv_non_cs": 200,
+    "pubmed_biomed": 300
+  },
+  "raid_overlap_in_final_corpus": 0,
+  "raid_overlap_skipped_during_fetch": null,
+  "thresholds_from_raid_clean_test": {
+    "ppl_lr": {
+      "thr_1pct_fpr": 0.722662614798998,
+      "raid_clean_tpr_at_1pct": 0.6777777777777778,
+      "raid_clean_fpr_at_1pct": 0.007407407407407408,
+      "thr_5pct_fpr": 0.604770743076125,
+      "raid_clean_tpr_at_5pct": 0.7555555555555555,
+      "raid_clean_fpr_at_5pct": 0.04814814814814815
+    },
+    "binoculars": {
+      "thr_1pct_fpr": -0.8889648914337158,
+      "raid_clean_tpr_at_1pct": 0.5481481481481482,
+      "raid_clean_fpr_at_1pct": 0.007407407407407408,
+      "thr_5pct_fpr": -0.923562228679657,
+      "raid_clean_tpr_at_5pct": 0.725925925925926,
+      "raid_clean_fpr_at_5pct": 0.04814814814814815
+    },
+    "distilroberta": {
+      "thr_1pct_fpr": 3.9320075511932373,
+      "raid_clean_tpr_at_1pct": 0.9925925925925926,
+      "raid_clean_fpr_at_1pct": 0.007407407407407408,
+      "thr_5pct_fpr": -0.21183626353740692,
+      "raid_clean_tpr_at_5pct": 0.9925925925925926,
+      "raid_clean_fpr_at_5pct": 0.04814814814814815
+    }
+  },
+  "detectors": {
+    "ppl_lr": {
+      "flagged_at_1pct_thr": 68,
+      "fpr_at_1pct_thr": 0.1133,
+      "flagged_at_5pct_thr": 119,
+      "fpr_at_5pct_thr": 0.1983,
+      "fpr_by_domain_at_1pct_thr": {
+        "arxiv_cs": {
+          "n": 100,
+          "flagged": 2,
+          "fpr": 0.02
+        },
+        "arxiv_non_cs": {
+          "n": 200,
+          "flagged": 0,
+          "fpr": 0.0
+        },
+        "pubmed_biomed": {
+          "n": 300,
+          "flagged": 66,
+          "fpr": 0.22
+        }
+      },
+      "score_quantiles": {
+        "p50": 0.3007,
+        "p90": 0.7364,
+        "p95": 0.8098,
+        "p99": 0.9017,
+        "max": 0.9821
+      },
+      "linguistic_means_flagged_vs_passed": {
+        "flagged": {
+          "word_count": 239.1324,
+          "mean_sent_len": 20.2234,
+          "sent_len_cv": 0.4292,
+          "mattr_50": 0.7458,
+          "ai_cliche_count": 0.0147,
+          "mean_nll": 2.5048
+        },
+        "passed": {
+          "word_count": 193.359,
+          "mean_sent_len": 22.7626,
+          "sent_len_cv": 0.365,
+          "mattr_50": 0.7782,
+          "ai_cliche_count": 0.0583,
+          "mean_nll": 3.4198
+        }
+      },
+      "top_5_false_positives": [
+        {
+          "id": "pubmed:23386371",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": 0.9821,
+          "flagged_at_1pct": true,
+          "word_count": 351,
+          "mattr_50": 0.76,
+          "sent_len_cv": 0.6927,
+          "ai_cliche_count": 0,
+          "preview": "The recent literature shows an increased incidence of obstructive sleep apnea (OSA) in patients with idiopathic pulmonary fibrosis (IPF). On the other hand, there are no published "
+        },
+        {
+          "id": "pubmed:20602101",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": 0.9607,
+          "flagged_at_1pct": true,
+          "word_count": 217,
+          "mattr_50": 0.7192,
+          "sent_len_cv": 0.4528,
+          "ai_cliche_count": 0,
+          "preview": "Studies have indicated that hypoalbuminemia is associated with decreased survival of patients with gastric cancer. However, the prognostic value of albumin may be secondary to an o"
+        },
+        {
+          "id": "pubmed:27989969",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": 0.9302,
+          "flagged_at_1pct": true,
+          "word_count": 231,
+          "mattr_50": 0.5802,
+          "sent_len_cv": 0.3604,
+          "ai_cliche_count": 0,
+          "preview": "The relationship between the use of an endoscope during ventriculoperitoneal shunt (VPS) procedures and infection remains poorly defined. In this study, we sought to analyze whethe"
+        },
+        {
+          "id": "pubmed:18948835",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": 0.9072,
+          "flagged_at_1pct": true,
+          "word_count": 197,
+          "mattr_50": 0.6942,
+          "sent_len_cv": 0.2665,
+          "ai_cliche_count": 0,
+          "preview": "Neuromedin U (NmU) is a neuropeptide with anorexigenic activity. Two receptor subtypes (NmUR1 and NmUR2) confer the effects of NmU on target cells. We have recently demonstrated th"
+        },
+        {
+          "id": "pubmed:24318956",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": 0.9065,
+          "flagged_at_1pct": true,
+          "word_count": 231,
+          "mattr_50": 0.7425,
+          "sent_len_cv": 0.3741,
+          "ai_cliche_count": 0,
+          "preview": "Digoxin is a commonly used medication for heart failure and cardiac arrhythmias that has recently been suggested as a novel chemotherapeutic agent. Preclinical studies of prostate "
+        }
+      ]
+    },
+    "binoculars": {
+      "flagged_at_1pct_thr": 9,
+      "fpr_at_1pct_thr": 0.015,
+      "flagged_at_5pct_thr": 43,
+      "fpr_at_5pct_thr": 0.0717,
+      "fpr_by_domain_at_1pct_thr": {
+        "arxiv_cs": {
+          "n": 100,
+          "flagged": 2,
+          "fpr": 0.02
+        },
+        "arxiv_non_cs": {
+          "n": 200,
+          "flagged": 3,
+          "fpr": 0.015
+        },
+        "pubmed_biomed": {
+          "n": 300,
+          "flagged": 4,
+          "fpr": 0.0133
+        }
+      },
+      "score_quantiles": {
+        "p50": -1.001,
+        "p90": -0.9357,
+        "p95": -0.9159,
+        "p99": -0.8793,
+        "max": -0.817
+      },
+      "linguistic_means_flagged_vs_passed": {
+        "flagged": {
+          "word_count": 165.7778,
+          "mean_sent_len": 22.0478,
+          "sent_len_cv": 0.3648,
+          "mattr_50": 0.7289,
+          "ai_cliche_count": 0.0,
+          "mean_nll": 2.9351
+        },
+        "passed": {
+          "word_count": 199.0457,
+          "mean_sent_len": 22.4813,
+          "sent_len_cv": 0.3724,
+          "mattr_50": 0.7752,
+          "ai_cliche_count": 0.0541,
+          "mean_nll": 3.3219
+        }
+      },
+      "top_5_false_positives": [
+        {
+          "id": "pubmed:20602101",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": -0.817,
+          "flagged_at_1pct": true,
+          "word_count": 217,
+          "mattr_50": 0.7192,
+          "sent_len_cv": 0.4528,
+          "ai_cliche_count": 0,
+          "preview": "Studies have indicated that hypoalbuminemia is associated with decreased survival of patients with gastric cancer. However, the prognostic value of albumin may be secondary to an o"
+        },
+        {
+          "id": "arxiv:2101.03693",
+          "domain": "arxiv_cs",
+          "primary_category": "cs.RO",
+          "score": -0.8391,
+          "flagged_at_1pct": true,
+          "word_count": 148,
+          "mattr_50": 0.7446,
+          "sent_len_cv": 0.3382,
+          "ai_cliche_count": 0,
+          "preview": "This study proposes an efficient data collection strategy exploiting a team of Unmanned Aerial Vehicles (UAVs) to monitor and collect the data of a large distributed sensor network"
+        },
+        {
+          "id": "arxiv:1907.02421",
+          "domain": "arxiv_non_cs",
+          "primary_category": "cond-mat.str-el",
+          "score": -0.866,
+          "flagged_at_1pct": true,
+          "word_count": 115,
+          "mattr_50": 0.7448,
+          "sent_len_cv": 0.4675,
+          "ai_cliche_count": 0,
+          "preview": "In this work we investigate Wigner localization at very low densities by means of the exact diagonalization of the Hamiltonian. This yields numerically exact results. In particular"
+        },
+        {
+          "id": "pubmed:22205377",
+          "domain": "pubmed_biomed",
+          "primary_category": "biomed",
+          "score": -0.8726,
+          "flagged_at_1pct": true,
+          "word_count": 211,
+          "mattr_50": 0.654,
+          "sent_len_cv": 0.4088,
+          "ai_cliche_count": 0,
+          "preview": "The current study is aimed to assess the relationship between the 'economic/employment' and 'social/welfare' dimensions of social exclusion and suicide mortality in Europe. Suicide"
+        },
+        {
+          "id": "arxiv:2101.03604",
+          "domain": "arxiv_cs",
+          "primary_category": "cs.CV",
+          "score": -0.8765,
+          "flagged_at_1pct": true,
+          "word_count": 88,
+          "mattr_50": 0.7385,
+          "sent_len_cv": 0.3675,
+          "ai_cliche_count": 0,
+          "preview": "The objective of the study is to evaluate the efficiency of a multi layer neural network models built by combining Recurrent Neural Network(RNN) and Convolutional Neural Network(CN"
+        }
+      ]
+    },
+    "distilroberta": {
+      "flagged_at_1pct_thr": 357,
+      "fpr_at_1pct_thr": 0.595,
+      "flagged_at_5pct_thr": 475,
+      "fpr_at_5pct_thr": 0.7917,
+      "fpr_by_domain_at_1pct_thr": {
+        "arxiv_cs": {
+          "n": 100,
+          "flagged": 96,
+          "fpr": 0.96
+        },
+        "arxiv_non_cs": {
+          "n": 200,
+          "flagged": 191,
+          "fpr": 0.955
+        },
+        "pubmed_biomed": {
+          "n": 300,
+          "flagged": 70,
+          "fpr": 0.2333
+        }
+      },
+      "score_quantiles": {
+        "p50": 5.9506,
+        "p90": 8.245,
+        "p95": 8.3074,
+        "p99": 8.3731,
+        "max": 8.4809
+      },
+      "linguistic_means_flagged_vs_passed": {
+        "flagged": {
+          "word_count": 172.5882,
+          "mean_sent_len": 23.9566,
+          "sent_len_cv": 0.3355,
+          "mattr_50": 0.7883,
+          "ai_cliche_count": 0.0812,
+          "mean_nll": 3.5712
+        },
+        "passed": {
+          "word_count": 236.6831,
+          "mean_sent_len": 20.2979,
+          "sent_len_cv": 0.4263,
+          "mattr_50": 0.7543,
+          "ai_cliche_count": 0.0123,
+          "mean_nll": 2.9413
+        }
+      },
+      "top_5_false_positives": [
+        {
+          "id": "arxiv:2004.03722",
+          "domain": "arxiv_cs",
+          "primary_category": "cs.LG",
+          "score": 8.4809,
+          "flagged_at_1pct": true,
+          "word_count": 173,
+          "mattr_50": 0.7942,
+          "sent_len_cv": 0.1328,
+          "ai_cliche_count": 0,
+          "preview": "The global expansion of maritime activities and the development of the Automatic Identification System (AIS) have driven the advances in maritime monitoring systems in the last dec"
+        },
+        {
+          "id": "arxiv:2111.01507",
+          "domain": "arxiv_non_cs",
+          "primary_category": "stat.ME",
+          "score": 8.4439,
+          "flagged_at_1pct": true,
+          "word_count": 148,
+          "mattr_50": 0.7244,
+          "sent_len_cv": 0.2212,
+          "ai_cliche_count": 0,
+          "preview": "Momentum methods have been shown to accelerate the convergence of the standard gradient descent algorithm in practice and theory. In particular, the minibatch-based gradient descen"
+        },
+        {
+          "id": "arxiv:2111.01495",
+          "domain": "arxiv_cs",
+          "primary_category": "cs.LG",
+          "score": 8.4344,
+          "flagged_at_1pct": true,
+          "word_count": 170,
+          "mattr_50": 0.8256,
+          "sent_len_cv": 0.3146,
+          "ai_cliche_count": 0,
+          "preview": "Dynamical systems see widespread use in natural sciences like physics, biology, chemistry, as well as engineering disciplines such as circuit analysis, computational fluid dynamics"
+        },
+        {
+          "id": "arxiv:2102.05240",
+          "domain": "arxiv_non_cs",
+          "primary_category": "physics.optics",
+          "score": 8.4289,
+          "flagged_at_1pct": true,
+          "word_count": 131,
+          "mattr_50": 0.7773,
+          "sent_len_cv": 0.1572,
+          "ai_cliche_count": 0,
+          "preview": "Slow or even stop electromagnetic (EM) waves attract researchers' attentions for its potential applications in energy storage, optical buffer and nonlinearity enhancement. However,"
+        },
+        {
+          "id": "arxiv:2004.03747",
+          "domain": "arxiv_non_cs",
+          "primary_category": "eess.IV",
+          "score": 8.4061,
+          "flagged_at_1pct": true,
+          "word_count": 160,
+          "mattr_50": 0.8168,
+          "sent_len_cv": 0.3172,
+          "ai_cliche_count": 0,
+          "preview": "COVID-19 is currently one the most life-threatening problems around the world. The fast and accurate detection of the COVID-19 infection is essential to identify, take better decis"
+        }
+      ]
+    }
+  },
+  "detector_overlap_at_1pct_thr": {
+    "any_1_of_3": 407,
+    "any_1_of_3_fpr": 0.6783,
+    "at_least_2_of_3": 25,
+    "at_least_2_of_3_fpr": 0.0417,
+    "all_3_of_3": 2,
+    "all_3_of_3_fpr": 0.0033,
+    "ppl_and_bino": 4,
+    "ppl_and_roberta": 18,
+    "bino_and_roberta": 7
+  },
+  "raid_newline_imbalance": {
+    "abstracts": {
+      "human_has_newline_rate": 1.0,
+      "human_mean_newlines": 15.53,
+      "ai_has_newline_rate": 0.2943,
+      "ai_mean_newlines": 1.57
+    },
+    "books": {
+      "human_has_newline_rate": 0.0,
+      "human_mean_newlines": 0.0,
+      "ai_has_newline_rate": 0.68,
+      "ai_mean_newlines": 5.14
+    },
+    "news": {
+      "human_has_newline_rate": 1.0,
+      "human_mean_newlines": 3.54,
+      "ai_has_newline_rate": 0.9329,
+      "ai_mean_newlines": 10.92
+    }
+  },
+  "distilroberta_newline_ablation": {
+    "overall": {
+      "unwrapped_fpr": 0.595,
+      "unwrapped_median": 5.9506,
+      "wrapped78_fpr": 0.0,
+      "wrapped78_median": -6.8768,
+      "median_paired_logit_shift": -12.7718,
+      "median_score_delta": -12.8274
+    },
+    "by_domain": {
+      "arxiv_cs": {
+        "unwrapped_fpr": 0.96,
+        "unwrapped_median": 8.1046,
+        "wrapped78_fpr": 0.0,
+        "wrapped78_median": -6.7563,
+        "median_paired_logit_shift": -14.6604,
+        "median_score_delta": -14.8609
+      },
+      "arxiv_non_cs": {
+        "unwrapped_fpr": 0.955,
+        "unwrapped_median": 7.897,
+        "wrapped78_fpr": 0.0,
+        "wrapped78_median": -6.8785,
+        "median_paired_logit_shift": -14.6295,
+        "median_score_delta": -14.7755
+      },
+      "pubmed_biomed": {
+        "unwrapped_fpr": 0.2333,
+        "unwrapped_median": 0.6972,
+        "wrapped78_fpr": 0.0,
+        "wrapped78_median": -6.8915,
+        "median_paired_logit_shift": -7.5829,
+        "median_score_delta": -7.5886
+      }
+    }
+  },
+  "ai_cliche_prevalence_in_pre2022_human": {
+    "docs_with_at_least_1_cliche": 30,
+    "rate": 0.05,
+    "by_domain_rate": {
+      "arxiv_cs": 0.12,
+      "arxiv_non_cs": 0.08,
+      "pubmed_biomed": 0.0067
+    }
+  }
+}

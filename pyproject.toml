@@ -1,0 +1,14 @@
+[project]
+name = "ai-detector-paper"
+version = "0.2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=5.2.0",
+    "google-genai>=3.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "python-dotenv>=1.2.4",
+    "scikit-learn>=1.9.1",
+    "torch>=2.15.0",
+    "transformers>=5.25.1",
+]

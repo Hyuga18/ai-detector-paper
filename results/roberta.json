@@ -1,0 +1,24 @@
+{
+  "base_model": "distilroberta-base",
+  "max_len": 256,
+  "epochs": 3,
+  "lr": 2e-05,
+  "n_train": 1257,
+  "n_test": 540,
+  "n_paraphrase": 513,
+  "paraphrase_dropped_for_leakage": 91,
+  "clean_auroc": 0.9983127572016461,
+  "clean_tpr_at_1pct_fpr": 0.9925925925925926,
+  "clean_fpr_at_threshold": 0.007407407407407408,
+  "paraphrase_auroc": 0.8449492185124369,
+  "paraphrase_ai_recall_at_threshold": 0.8015873015873016,
+  "paraphrase_human_fpr_at_threshold": 0.25287356321839083,
+  "clean_auroc_by_model": {
+    "chatgpt": 1.0,
+    "cohere-chat": 0.9894179894179895,
+    "gpt4": 1.0,
+    "llama-chat": 1.0,
+    "mistral-chat": 0.9999194847020935,
+    "mpt-chat": 0.9998100664767331
+  }
+}

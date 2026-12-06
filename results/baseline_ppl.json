@@ -1,0 +1,23 @@
+{
+  "n_train": 1257,
+  "n_test": 540,
+  "n_paraphrase": 604,
+  "clean_auroc": 0.922565157750343,
+  "clean_tpr_at_1pct_fpr": 0.6777777777777778,
+  "clean_fpr_at_threshold": 0.007407407407407408,
+  "paraphrase_auroc": 0.8065241228070175,
+  "paraphrase_ai_recall_at_threshold": 0.4769736842105263,
+  "paraphrase_human_fpr_at_threshold": 0.09,
+  "clean_auroc_by_domain": {
+    "abstracts": 0.9544444444444445,
+    "books": 0.9460493827160494,
+    "news": 0.907037037037037
+  },
+  "coefficients": {
+    "mean_nll": -2.936,
+    "std_nll": -1.944,
+    "burstiness": 0.164,
+    "mean_log_rank": 2.805
+  },
+  "note": "1% FPR is estimated from ~270 human test texts, so it rests on 2-3 documents. Treat it as rough."
+}
