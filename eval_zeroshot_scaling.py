@@ -194,6 +194,8 @@ def score_or_load_scale(
     doc_ids: list[str],
     texts: list[str],
     *,
+    data_dir: Path | None = None,
+    cache_prefix: str = "zeroshot",
     batch_size: int | None = None,
     max_length: int = 512,
     checkpoint_every: int = 200,
@@ -219,9 +221,10 @@ def score_or_load_scale(
     if not doc_ids:
         return pd.DataFrame(columns=required), 0.0, expected_dtype
 
+    out_dir = (ROOT / "data") if data_dir is None else data_dir
     corpus_sha = compute_corpus_sha256(doc_ids, texts)
-    cache_path = ROOT / "data" / f"zeroshot_{scale}_scores.parquet"
-    ckpt_path = ROOT / "data" / f"zeroshot_{scale}_scores.partial.parquet"
+    cache_path = out_dir / f"{cache_prefix}_{scale}_scores.parquet"
+    ckpt_path = out_dir / f"{cache_prefix}_{scale}_scores.partial.parquet"
 
     if cache_path.exists():
         cache_meta = _read_meta(cache_path)

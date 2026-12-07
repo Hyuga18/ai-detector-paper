@@ -18,6 +18,11 @@ CI_CELL_RE = re.compile(
     r"^\*{0,2}([+-]?\d+(?:\.\d+)?)(%?)\*{0,2}\s*\[([+-]?\d+(?:\.\d+)?)(%?),\s*([+-]?\d+(?:\.\d+)?)(%?)\]$"
 )
 PCT_WITH_COUNT_RE = re.compile(r"^\*{0,2}(\d+(?:\.\d+)?)%\*{0,2}\s*\((\d+)\)$")
+PCT_WITH_FRAC_RE = re.compile(r"^\*{0,2}(\d+(?:\.\d+)?)%\*{0,2}\s*\((\d+)/(\d+)\)$")
+PCT_WITH_FRAC_CP95_RE = re.compile(
+    r"^\*{0,2}(\d+(?:\.\d+)?)%\*{0,2}\s*\((\d+)/(\d+),\s*CP95\s+(\d+(?:\.\d+)?)%\)$"
+)
+FRAC_RE = re.compile(r"^([\d,]+)\s*/\s*([\d,]+)$")
 NUM_WITH_PARENS_RE = re.compile(r"^([\d,]+)\s*\((\d+(?:\.\d+)?)\)$")
 PLAIN_NUM_RE = re.compile(r"^\*{0,2}([+-]?[\d,]+(?:\.\d+)?)(%?)\*{0,2}$")
 
@@ -76,6 +81,27 @@ def _parse_pct_with_count(cell: str) -> tuple[float, int]:
     if not m:
         raise AssertionError(f"expected 'X.XX% (N)' cell, got {cell!r}")
     return float(m.group(1)) * 0.01, int(m.group(2))
+
+
+def _parse_pct_with_frac(cell: str) -> tuple[float, int, int]:
+    m = PCT_WITH_FRAC_RE.match(cell.strip())
+    if not m:
+        raise AssertionError(f"expected 'X.XX% (k/n)' cell, got {cell!r}")
+    return float(m.group(1)) * 0.01, int(m.group(2)), int(m.group(3))
+
+
+def _parse_pct_with_frac_cp95(cell: str) -> tuple[float, int, int, float]:
+    m = PCT_WITH_FRAC_CP95_RE.match(cell.strip())
+    if not m:
+        raise AssertionError(f"expected 'X.XX% (k/n, CP95 Y.YY%)' cell, got {cell!r}")
+    return float(m.group(1)) * 0.01, int(m.group(2)), int(m.group(3)), float(m.group(4)) * 0.01
+
+
+def _parse_frac(cell: str) -> tuple[int, int]:
+    m = FRAC_RE.match(cell.strip())
+    if not m:
+        raise AssertionError(f"expected 'k / n' cell, got {cell!r}")
+    return int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
 
 
 class TestPinnedRevisions(unittest.TestCase):
@@ -212,6 +238,7 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
         cls.manifest = json.loads((RESULTS_DIR / "calibration_pool_manifest.json").read_text(encoding="utf-8"))
         cls.ci = json.loads((RESULTS_DIR / "validity_bootstrap_ci.json").read_text(encoding="utf-8"))
         cls.fprobe = json.loads((RESULTS_DIR / "formatting_probe.json").read_text(encoding="utf-8"))
+        cls.calib = json.loads((RESULTS_DIR / "calibration_ablations.json").read_text(encoding="utf-8"))
 
     def _assert_ci_matches(self, cell: str, ref: dict, *, tol: float = 1e-4) -> None:
         est, lo, hi = _parse_val_and_ci(cell)
@@ -220,9 +247,16 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
         self.assertAlmostEqual(lo, ref["ci_low"], delta=tol, msg=f"ci_low mismatch in {cell!r} vs {ref}")
         self.assertAlmostEqual(hi, ref["ci_high"], delta=tol, msg=f"ci_high mismatch in {cell!r} vs {ref}")
 
+    def _assert_cp95_cell_matches(self, cell: str, ref: dict, *, tol: float = 1e-4) -> None:
+        rate, k, n, cp95 = _parse_pct_with_frac_cp95(cell)
+        self.assertEqual(k, ref["k"])
+        self.assertEqual(n, ref["n"])
+        self.assertAlmostEqual(rate, ref["rate"], delta=tol)
+        self.assertAlmostEqual(cp95, ref["cp_95_upper"], delta=tol)
+
     def test_all_readme_results_tables_are_covered(self) -> None:
-        # 8 empirical results tables + 1 Repository layout table = 9 total tables in README.md.
-        self.assertEqual(len(self.tables), 9)
+        # 11 empirical results tables + 1 Repository layout table = 12 total tables in README.md.
+        self.assertEqual(len(self.tables), 12)
         self.assertEqual(len(self.by_heading), len(self.tables))
 
     def test_section1_raid_baselines_table(self) -> None:
@@ -398,6 +432,88 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
             self._assert_ci_matches(row[1], block["raw"]["by_domain"][dom])
             self._assert_ci_matches(row[2], block["hygiene"]["by_domain"][dom])
             self._assert_ci_matches(row[3], block["hygiene_collapse_newlines"]["by_domain"][dom])
+
+    def test_section7_calibration_and_ablation_tables(self) -> None:
+        # Table 7a: Ablation 1 (conformal granularity).
+        _, g_rows = self.by_heading[
+            "7. Conformal calibration, cross-family agreement, and OOD/length ablations (`calibrate.py`, `eval_calibration.py`, `results/calibration_ablations.json`)"
+        ]
+        self.assertEqual(len(g_rows), 3)
+        ab1 = self.calib["ablation_1_conformal_granularity"]
+        for row in g_rows:
+            mode = _strip_md(row[0])
+            entry = ab1[mode]
+            ood = entry["locked_ood_test_150plus_by_stratum"]
+            self._assert_cp95_cell_matches(row[1], ood["academic_stem"]["human_fpr"])
+            self._assert_cp95_cell_matches(row[2], ood["student_l2"]["human_fpr"])
+            self._assert_cp95_cell_matches(row[3], ood["general"]["human_fpr"])
+            self._assert_ci_matches(row[4], entry["raid_test_clean"]["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+            r150, k150, n150 = _parse_pct_with_frac(row[5])
+            ref150 = entry["raid_test_clean_by_length_bin"]["150_299"]["ai_recall_all"]
+            self.assertEqual((k150, n150), (ref150["k"], ref150["n"]))
+            self.assertAlmostEqual(r150, ref150["rate"], delta=1e-4)
+            r300, k300, n300 = _parse_pct_with_frac(row[6])
+            ref300 = entry["raid_test_clean_by_length_bin"]["300_plus"]["ai_recall_all"]
+            self.assertEqual((k300, n300), (ref300["k"], ref300["n"]))
+            self.assertAlmostEqual(r300, ref300["rate"], delta=1e-4)
+            self._assert_ci_matches(
+                row[7],
+                entry["raid_paraphrase_test"]["domain_matched_abstracts_reviews"]["bootstrap_95_ci"]["ai_recall_supported_150plus"],
+            )
+
+        # Table 7b: Ablation 2 (combination rules & zero-shot families).
+        _, c_rows = self.by_heading[
+            "Combination rules and zero-shot families (`stratum_covariate`, `results/calibration_ablations.json`)"
+        ]
+        self.assertEqual(len(c_rows), 8)
+        ab2 = self.calib["ablation_2_combination_and_families"]
+        for row in c_rows:
+            strat = _strip_md(row[0])
+            entry = ab2[strat]
+            ood = entry["locked_ood_test_150plus_by_stratum"]
+            expected_ship = "PASS" if all(v["passes_1pct_cp95_ship_gate"] for v in ood.values()) else "FAIL"
+            self.assertEqual(_strip_md(row[1]), expected_ship)
+            self._assert_cp95_cell_matches(row[2], ood["academic_stem"]["human_fpr"])
+            self._assert_cp95_cell_matches(row[3], ood["student_l2"]["human_fpr"])
+            self._assert_cp95_cell_matches(row[4], ood["general"]["human_fpr"])
+            self._assert_ci_matches(row[5], entry["raid_test_clean"]["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+            self._assert_ci_matches(
+                row[6],
+                entry["raid_paraphrase_test"]["domain_matched_abstracts_reviews"]["bootstrap_95_ci"]["ai_recall_supported_150plus"],
+            )
+
+        # Table 7c: Ablation 4 (pretrained vs fine-tuned OOD embeddings).
+        _, o_rows = self.by_heading[
+            "Partial-Mahalanobis OOD gate: frozen pretrained vs fine-tuned embeddings (`results/calibration_ablations.json`)"
+        ]
+        self.assertEqual(len(o_rows), 4)
+        ab4 = self.calib["ablation_4_ood_gate"]
+        mc = ab4["mahalanobis_comparison"]
+        row_specs = [
+            ("with_ood_gate_pretrained_partial_drop5", "pretrained_partial_drop5"),
+            ("with_ood_gate_pretrained_full_drop0", "pretrained_full_drop0"),
+            ("with_ood_gate_finetuned_partial_drop5", "finetuned_partial_drop5"),
+            ("no_ood_gate", None),
+        ]
+        for row, (ab_key, mc_key) in zip(o_rows, row_specs):
+            entry = ab4[ab_key]
+            ood_k, ood_n = _parse_frac(row[1])
+            self.assertEqual(ood_k, entry["locked_ood_test_150plus_overall"]["ood_flagged_count"])
+            self.assertEqual(ood_n, entry["locked_ood_test_150plus_overall"]["n"])
+            if mc_key is not None:
+                cls_rates = mc[mc_key]["raid_test_clean_150plus_ood_flag_rate_by_class"]
+                hr, hk, hn = _parse_pct_with_frac(row[2])
+                self.assertEqual((hk, hn), (cls_rates["human_150plus"]["k"], cls_rates["human_150plus"]["n"]))
+                self.assertAlmostEqual(hr, cls_rates["human_150plus"]["rate"], delta=1e-4)
+                ar, ak, an = _parse_pct_with_frac(row[3])
+                self.assertEqual((ak, an), (cls_rates["ai_150plus"]["k"], cls_rates["ai_150plus"]["n"]))
+                self.assertAlmostEqual(ar, cls_rates["ai_150plus"]["rate"], delta=1e-4)
+            else:
+                self.assertEqual(row[2], "-")
+                self.assertEqual(row[3], "-")
+            self._assert_ci_matches(row[4], entry["raid_test_clean"]["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+            fp_k, fp_n = _parse_frac(row[5])
+            self.assertEqual((fp_k, fp_n), (entry["raid_test_clean"]["human_fpr"]["k"], entry["raid_test_clean"]["human_fpr"]["n"]))
 
 
 if __name__ == "__main__":

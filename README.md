@@ -154,6 +154,44 @@ To measure how far RAID can be separated by surface formatting alone (extending 
   - *`clean_hygiene(collapse_newlines=True)`:* `space_before_punct_count` (`-0.5891`), `non_ascii_ratio` (`-0.4095`), `curly_quote_share` (`-0.2381`).
 - **Takeaway:** Default single-newline unwrapping cuts the `abstracts` shortcut by `-0.3392 [-0.4223, -0.2578]` (`0.9520 -> 0.6128`), yet leaves overall formatting AUROC at `0.9034` (`news` `0.9894`, `wiki` `0.9867`) because RAID human prose carries almost no `\n\n` breaks (`0.058` mean vs `3.725` for AI; `0.0067` vs `3.282` on clean-only `attack == "none"`, where raw `abstracts` hits `1.0000` and overall raw is `0.9252 -> 0.8973 -> 0.5994`). Collapsing `\n\n` drops formatting-only AUROC by `-0.3444 [-0.3877, -0.3032]` to `0.5916` (chance on `abstracts` and `reviews`). Supervised classifiers trained on RAID must therefore normalize with `collapse_newlines=True`.
 
+### 7. Conformal calibration, cross-family agreement, and OOD/length ablations (`calibrate.py`, `eval_calibration.py`, `results/calibration_ablations.json`)
+
+Evaluated the frozen `AD-16` calibration spec (`docs/ad16_calibration_spec.md`) across all `8,125` `AD-14` documents (`4,200` `calibration_pool.jsonl` + `3,925` `raid_expanded.jsonl`) pairing `Qwen2.5-0.5B` zero-shot scores (`data/v1_zeroshot_0.5b_scores.parquet`) with a fresh clean `distilroberta-base` stand-in trained strictly on `raid_expanded` clean `train` (`1,558` rows, `collapse_newlines=True`, saved to `models/distilroberta_v1_clean/`). Temperature scaling (`T = 1.55514`, fit on clean `val_cal`, `n = 502`) reduced `test_clean` NLL from `0.2267` to `0.1976`. On raw scores with `collapse_newlines=True`, `distilroberta_v1_clean` reached `0.9856 [0.9737, 0.9946]` AUROC on `test_clean` (vs `0.8235 [0.7852, 0.8586]` for Binoculars; `0.8978 [0.8667, 0.9256]` for `lastde_inst`), `0.9938 [0.9833, 0.9997]` on non-paraphrase attacks (vs `0.8289 [0.7712, 0.8813]`), and `0.9352 [0.9021, 0.9638]` on domain-matched paraphrases (`abstracts + reviews`, `n = 307`; vs `0.8553 [0.8047, 0.9021]`). All conformal pools and partial-Mahalanobis OOD thresholds (`drop_top_k = 5`, `n_components = 64`, `GroupKFold` 99th-percentile OOF) were frozen strictly on `>= 150`-word `cal` docs (`academic_stem = 749`, `student_l2 = 976`, `general = 900`), with `alpha_short = 0.002` on `150-299` words, `alpha_ai = 0.005` on `300+` words, `p_E = None` in v1, and no AI-cliché word lists.
+
+| Conformal mode (cross-family Binoculars + RoBERTa) | `academic_stem` OOD `>=150w` FPR | `student_l2` OOD `>=150w` FPR | `general` OOD `>=150w` FPR | Clean AI recall `>=150w` (95% CI) | Clean AI `150-299w` | Clean AI `300+w` | Matched paraphrase AI recall `>=150w` (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `global_raw` | 0.00% (0/307, CP95 0.97%) | 0.00% (0/389, CP95 0.77%) | 0.00% (0/360, CP95 0.83%) | 22.67% [16.47%, 29.07%] | 16.16% (16/99) | 30.67% (23/75) | 18.87% [10.34%, 27.78%] |
+| `stratum_raw` | 0.00% (0/307, CP95 0.97%) | 0.00% (0/389, CP95 0.77%) | 0.00% (0/360, CP95 0.83%) | **31.40%** [25.73%, 36.75%] | **26.26%** (26/99) | 37.33% (28/75) | 15.09% [5.88%, 25.93%] |
+| `stratum_covariate` | 0.00% (0/307, CP95 0.97%) | 0.00% (0/389, CP95 0.77%) | 0.00% (0/360, CP95 0.83%) | 20.35% [14.79%, 26.49%] | 0.00% (0/99) | **46.67%** (35/75) | **22.64%** [13.73%, 32.08%] |
+
+#### Combination rules and zero-shot families (`stratum_covariate`, `results/calibration_ablations.json`)
+
+| Strategy | All 3 OOD `<=1%` CP95 | `academic_stem` OOD `>=150w` FPR | `student_l2` OOD `>=150w` FPR | `general` OOD `>=150w` FPR | Clean AI recall `>=150w` (95% CI) | Matched paraphrase AI recall `>=150w` (95% CI) |
+|---|---|---:|---:|---:|---:|---:|
+| `zero_shot_only_a005` | FAIL | 0.33% (1/307, CP95 1.54%) | 0.77% (3/389, CP95 1.98%) | 0.00% (0/360, CP95 0.83%) | 44.77% [38.92%, 50.84%] | 67.92% [55.76%, 80.00%] |
+| `roberta_only_a005` | FAIL | 0.65% (2/307, CP95 2.04%) | 0.00% (0/389, CP95 0.77%) | 0.28% (1/360, CP95 1.31%) | 42.44% [34.10%, 51.56%] | 28.30% [17.31%, 40.00%] |
+| `score_avg_zscore_a005` | FAIL | 0.00% (0/307, CP95 0.97%) | 0.51% (2/389, CP95 1.61%) | 0.00% (0/360, CP95 0.83%) | 47.67% [40.00%, 55.25%] | 62.26% [48.00%, 75.93%] |
+| `score_avg_prob_a005` | FAIL | 0.33% (1/307, CP95 1.54%) | 0.00% (0/389, CP95 0.77%) | 0.28% (1/360, CP95 1.31%) | 34.88% [27.12%, 43.37%] | 35.85% [22.92%, 49.06%] |
+| `cross_family_binoculars_and_roberta` | **PASS** | **0.00%** (0/307, CP95 0.97%) | **0.00%** (0/389, CP95 0.77%) | **0.00%** (0/360, CP95 0.83%) | 20.35% [14.79%, 26.49%] | 22.64% [13.73%, 32.08%] |
+| `cross_family_fast_detect_pair_and_roberta` | **PASS** | **0.00%** (0/307, CP95 0.97%) | **0.00%** (0/389, CP95 0.77%) | **0.00%** (0/360, CP95 0.83%) | 18.02% [12.92%, 23.53%] | 22.64% [13.73%, 32.08%] |
+| `cross_family_fast_detect_inst_and_roberta` | **PASS** | **0.00%** (0/307, CP95 0.97%) | **0.00%** (0/389, CP95 0.77%) | **0.00%** (0/360, CP95 0.83%) | 19.77% [14.20%, 25.47%] | **28.30%** [17.31%, 40.00%] |
+| `cross_family_lastde_inst_and_roberta` | **PASS** | **0.00%** (0/307, CP95 0.97%) | **0.00%** (0/389, CP95 0.77%) | **0.00%** (0/360, CP95 0.83%) | **27.91%** [20.45%, 36.11%] | 0.00% [0.00%, 0.00%] |
+
+#### Partial-Mahalanobis OOD gate: frozen pretrained vs fine-tuned embeddings (`results/calibration_ablations.json`)
+
+| OOD gate configuration | Locked OOD `>=150w` flagged | Test clean human `>=150w` flagged | Test clean AI `>=150w` flagged | Clean AI recall `>=150w` (95% CI) | Test clean human FP |
+|---|---:|---:|---:|---:|---:|
+| Pretrained partial (`drop_top_k=5`, v1) | 9 / 1,056 | 1.58% (4/253) | **1.15%** (2/174) | **20.35%** [14.79%, 26.49%] | 0 / 298 |
+| Pretrained full (`drop_top_k=0`) | 9 / 1,056 | 1.98% (5/253) | 1.15% (2/174) | 20.35% [14.79%, 26.49%] | 0 / 298 |
+| Fine-tuned partial (`drop_top_k=5`, diagnostic) | 12 / 1,056 | 1.58% (4/253) | 42.53% (74/174) | 12.21% [7.59%, 17.44%] | 0 / 298 |
+| No OOD gate | 0 / 1,056 | - | - | 20.35% [14.79%, 26.49%] | 0 / 298 |
+
+- **Cross-family agreement is the only combination rule that clears all three ship gates:** single-family detectors and both score-averaging rules fail the `<= 1.0%` CP95 upper bound on at least one locked OOD stratum (`zero_shot_only_a005` hits `3/389` on `student_l2`, CP95 `1.98%`; `roberta_only_a005` hits `2/307` on `academic_stem`, CP95 `2.04%`, and `1/360` on `general`, CP95 `1.31%`; `score_avg_zscore_a005` hits `2/389` on `student_l2`; `score_avg_prob_a005` hits `1/307` and `1/360`). Requiring both independent families to clear their conformal thresholds produces `0 / 1,056` false positives across all three locked OOD strata (`0.97%`, `0.77%`, `0.83%` CP95), `0 / 298` on clean RAID humans (`1.00%` CP95), and `0 / 205` on domain-matched paraphrased humans, trading recall (`-24.42 pp` vs `zero_shot_only_a005`, `-14.53 pp` vs `score_avg_prob_a005`) for bounded human FPR.
+- **Why `stratum_covariate` beats `stratum_raw` on `300+` words yet scores `0/99` on `150-299` words:** on `300+` words (`alpha_ai = 0.005`), length standardization raises clean AI recall (`46.67%` vs `37.33%` for `stratum_raw` and `30.67%` for `global_raw`) and domain-matched paraphrase recall (`22.64%` vs `15.09%`). On `150-299` words (`alpha_short = 0.002`, requiring `k = 0`), OLS log-scale standardization on `distilroberta_v1_clean`'s skewed human logit tail turns one isolated long-text human outlier (`+5.59` raw) into a `+9.045` residual (`+10.417` in `academic_stem`), which exceeds the classifier's AI logit ceiling (`max +6.85`) when divided by short-text `sigma_hat`. Overall `>= 150w` clean recall is therefore `-11.05 pp [-17.16, -4.94]` below `stratum_raw` (`31.40%`). That points to applying length standardization only to continuous zero-shot scores or switching to quantile scale estimation in v2.
+- **Zero-shot family choice matters under paraphrasing:** pairing `lastde_inst` with `distilroberta_v1_clean` raises clean `>= 150w` recall by `+7.56 pp [+2.42, +12.88]` over Binoculars (`27.91%` vs `20.35%`) while keeping `0/1,056` OOD FPs, but collapses to `0/53` (`0.00%`) on domain-matched paraphrases, whereas Binoculars (`22.64%`) and `fast_detect_inst` (`28.30%`) retain paraphrase recall. Per-domain paraphrase recall for `binoculars + roberta` spans `news` `30.43%` (`7/23`), `reviews` `25.00%` (`8/32`), `abstracts` `19.05%` (`4/21`), `books` `6.67%` (`2/30`), `wiki` `5.88%` (`3/51`), and `reddit` `2.13%` (`1/47`).
+- **Frozen pretrained embeddings are mandatory for human-only Mahalanobis OOD gates:** fitting `PartialMahalanobisOOD` on frozen pretrained `distilroberta-base` flags `0.65%` (`2/307`), `0.26%` (`1/389`), and `1.67%` (`6/360`) in-stratum on locked OOD while catching `100.0%` of `student_l2` and `92.2%` of `general` when evaluated against `academic_stem`, and flags only `1.15%` (`2/174`) of clean AI texts (zero AI recall loss). Using the fine-tuned classifier's hidden states instead treats AI-ness as an unfamiliar genre, flagging `42.53%` (`74/174`; `90.7%` of AI `books`) as OOD and cutting clean AI recall from `20.35%` to `12.21%`.
+- **ELLIPSE proficiency bands (`student_l2` `>= 150w`, `n = 389`):** all three proficiency bands record `0` false positives (`low_1.5_2.5`: `0/102`, CP95 `2.89%`, `16.67%` abstention; `mid_3.0`: `0/131`, CP95 `2.26%`, `25.19%` abstention; `high_3.5_5.0`: `0/156`, CP95 `1.90%`, `46.15%` abstention). Lower-proficiency L2 writers had the highest `No strong AI signal` rate (`83.33%`) rather than higher false accusations.
+
 ## Repository layout
 
 | File | Purpose |
@@ -169,8 +207,10 @@ To measure how far RAID can be separated by surface formatting alone (extending 
 | `eval_zeroshot_scaling.py` | Leak-free `0.5b` / `1.5b` zero-shot scaling evaluation with atomic checkpoints and Clopper-Pearson bounds |
 | `build_calibration_pool.py` | Pinned expanded 6-domain RAID + `4,200`-doc human calibration pool builder with MinHash LSH dedup and manifest |
 | `eval_validity_audit.py` | Cached-score paired group bootstrap CIs, per-domain paraphrase audit, and formatting-only shortcut probe |
+| `calibrate.py` | AD-16 calibration core: support gate, temperature scaling, log-length standardizer, 3-stratum Mondrian conformal p-values, partial-Mahalanobis OOD gate, and 4-output decision rules |
+| `eval_calibration.py` | AD-16 / AD-39 runner: checkpointed `0.5b`/`1.5b` zero-shot scoring, clean `DistilRoBERTa` (`collapse_newlines=True`), frozen pretrained OOD embeddings, and 5 calibration ablations |
 | `docs/ad16_calibration_spec.md` | Frozen AD-16 v1 calibration spec (`<= 1%` target, three `>= 150`-word Mondrian cells, length covariate, paraphrase rule) |
-| `tests/` | Unit tests for pre-2022 filtering, unicode hygiene, zero-shot scoring, calibration pool, validity audit, and README/reproducibility checks (`unittest`) |
+| `tests/` | Unit tests for pre-2022 filtering, unicode hygiene, zero-shot scoring, calibration pool, validity audit, conformal calibration, and README/reproducibility checks (`unittest`) |
 | `results/` | Committed JSON outputs from every verified experiment run |
 
 Large caches (`data/`) and trained weights (`models/`) are gitignored and regenerated by the scripts.
@@ -191,12 +231,13 @@ uv run python baseline_ppl.py
 uv run python baseline_binoculars.py
 uv run python train_roberta.py
 
-# Reproduce pre-2022 human OOD audit, hygiene ablation, zero-shot scaling, calibration pool, and validity audit
+# Reproduce pre-2022 human OOD audit, hygiene ablation, zero-shot scaling, calibration pool, validity audit, and AD-16/AD-39 calibration
 uv run python eval_pre2022_human.py
 uv run python eval_hygiene_ablation.py
 uv run python eval_zeroshot_scaling.py --scales 0.5b 1.5b
 uv run python build_calibration_pool.py
 uv run python eval_validity_audit.py
+uv run python eval_calibration.py --scale 0.5b
 ```
 
 Copy `.env.example` to `.env` only when running the upcoming Gemini frontier test-set script (never commit `.env`).
