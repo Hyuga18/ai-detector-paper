@@ -1,5 +1,10 @@
 {
   "n_total": 600,
+  "dataset_revisions": {
+    "qiaojin/PubMedQA": "9001f2853fb87cab8d220904e0de81ac6973b318",
+    "gfissore/arxiv-abstracts-2021": "e4c5fbd4dec8e46a5dc869216fe1c94cc585757a",
+    "liamdugan/raid": "865cac74188466cb0c3b7574a10204007b57a459"
+  },
   "counts_by_domain": {
     "arxiv_cs": 100,
     "arxiv_non_cs": 200,

@@ -5,12 +5,14 @@ Writes data/raid_sample.jsonl. Re-running with the same SEED gives the same samp
 import json
 import random
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 SEED = 13
 API = "https://datasets-server.huggingface.co/filter"
+RAID_REVISION = "865cac74188466cb0c3b7574a10204007b57a459"
 DOMAINS = ["abstracts", "books", "news"]
 # Chat models: closest to what students actually use.
 CHAT_MODELS = ["chatgpt", "gpt4", "llama-chat", "mistral-chat", "mpt-chat", "cohere-chat"]
@@ -23,12 +25,16 @@ def fetch(where: str, n: int, rng: random.Random) -> list[dict]:
 
     def call(offset: int, length: int) -> dict:
         q = urllib.parse.urlencode({"dataset": "liamdugan/raid", "config": "raid", "split": "train",
+                                    "revision": RAID_REVISION,
                                     "where": where, "offset": offset, "length": length})
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(f"{API}?{q}", timeout=120) as r:
+                    x_rev = r.headers.get("X-Revision")
+                    if x_rev and x_rev != RAID_REVISION:
+                        raise RuntimeError(f"RAID revision mismatch: got {x_rev!r}, expected {RAID_REVISION!r}")
                     return json.load(r)
-            except Exception:
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 time.sleep(2 ** attempt)
         raise RuntimeError(f"datasets-server failed for {where} @ {offset}")
 

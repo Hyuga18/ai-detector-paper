@@ -2,6 +2,18 @@
   "ticket": "AD-14",
   "seed": 13,
   "hygiene_applied": true,
+  "dataset_revisions": {
+    "liamdugan/raid": "865cac74188466cb0c3b7574a10204007b57a459",
+    "qiaojin/PubMedQA": "9001f2853fb87cab8d220904e0de81ac6973b318",
+    "gfissore/arxiv-abstracts-2021": "e4c5fbd4dec8e46a5dc869216fe1c94cc585757a",
+    "scrosseye/ELLIPSE-Corpus": "710963bbf1acf23a28e40643d9f937d06f047dd4"
+  },
+  "source_artifacts": {
+    "raid_train_csv_lfs_sha256": "52f04ceebc126064e68fbd22d8b736964065745464f4bfd52e488150b49f84e4",
+    "raid_train_csv_bytes": 11779491051,
+    "raid_train_none_etag": "\"a3b0661bddab1f7e63499e8f309c5eb4-8\"",
+    "raid_train_none_bytes": 801662741
+  },
   "minhash_config": {
     "shingle_k": 5,
     "num_perm": 128,
@@ -432,6 +444,9 @@
   "licenses": {
     "liamdugan/raid": {
       "license": "MIT",
+      "revision": "865cac74188466cb0c3b7574a10204007b57a459",
+      "train_csv_lfs_sha256": "52f04ceebc126064e68fbd22d8b736964065745464f4bfd52e488150b49f84e4",
+      "train_none_etag": "\"a3b0661bddab1f7e63499e8f309c5eb4-8\"",
       "provenance": "ACL 2024 human sources across 6 English prose domains + 6 chat models + 11 attacks",
       "url": "https://huggingface.co/datasets/liamdugan/raid",
       "citation": "Dugan et al. (ACL 2024), RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors",
@@ -439,6 +454,7 @@
     },
     "qiaojin/PubMedQA:pqa_unlabeled": {
       "license": "MIT",
+      "revision": "9001f2853fb87cab8d220904e0de81ac6973b318",
       "provenance": "Strictly pre-2019 peer-reviewed PubMed biomedical abstracts (EMNLP 2019)",
       "url": "https://huggingface.co/datasets/qiaojin/PubMedQA",
       "citation": "Jin et al. (EMNLP-IJCNLP 2019), PubMedQA: A Dataset for Biomedical Research Question Answering",
@@ -446,6 +462,7 @@
     },
     "gfissore/arxiv-abstracts-2021": {
       "license": "CC0-1.0",
+      "revision": "e4c5fbd4dec8e46a5dc869216fe1c94cc585757a",
       "provenance": "Strictly pre-2022 arXiv abstracts stratified evenly across 2017-2021 (YYMM IDs)",
       "url": "https://huggingface.co/datasets/gfissore/arxiv-abstracts-2021",
       "citation": "arXiv.org bulk metadata snapshot through Dec 2021 (Cornell University)",
@@ -453,6 +470,7 @@
     },
     "scrosseye/ELLIPSE-Corpus": {
       "license": "CC-BY-4.0",
+      "revision": "710963bbf1acf23a28e40643d9f937d06f047dd4",
       "provenance": "Pre-Nov-2022 US grades 8-12 ELL standardized-test essays (Kaggle Feedback Prize Aug-Nov 2022)",
       "url": "https://github.com/scrosseye/ELLIPSE-Corpus",
       "citation": "Crossley et al. (2023), International Journal of Learner Corpus Research 9(2): 248-269",

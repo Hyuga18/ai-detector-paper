@@ -41,6 +41,7 @@ from sklearn.model_selection import GroupShuffleSplit
 
 from baseline_ppl import ROOT, SEED
 from eval_pre2022_human import (
+    DATASET_REVISIONS,
     RAID_PATH as LEGACY_RAID_PATH,
     _fetch_rows,
     _primary_arxiv_category,
@@ -83,10 +84,17 @@ ARXIV_YEAR_OFFSETS: dict[int, tuple[int, int]] = {
 }
 PUBMED_UNLABELED_ROWS = 61_249
 
-RAID_TRAIN_CSV_URL = "https://huggingface.co/datasets/liamdugan/raid/resolve/main/train.csv"
+RAID_TRAIN_CSV_URL = (
+    f"https://huggingface.co/datasets/liamdugan/raid/resolve/{DATASET_REVISIONS['liamdugan/raid']}/train.csv"
+)
+RAID_TRAIN_CSV_BYTES = 11_779_491_051
+RAID_TRAIN_CSV_LFS_SHA256 = "52f04ceebc126064e68fbd22d8b736964065745464f4bfd52e488150b49f84e4"
 RAID_TRAIN_NONE_URL = "https://dataset.raid-bench.xyz/train_none.csv"
+RAID_TRAIN_NONE_BYTES = 801_662_741
+RAID_TRAIN_NONE_ETAG = '"a3b0661bddab1f7e63499e8f309c5eb4-8"'
 ELLIPSE_TRAIN_URL = (
-    "https://raw.githubusercontent.com/scrosseye/ELLIPSE-Corpus/main/ELLIPSE_Final_github_train.csv"
+    "https://raw.githubusercontent.com/scrosseye/ELLIPSE-Corpus/"
+    f"{DATASET_REVISIONS['scrosseye/ELLIPSE-Corpus']}/ELLIPSE_Final_github_train.csv"
 )
 
 SOURCES_DIR = ROOT / "data" / "v1_sources"
@@ -100,7 +108,7 @@ CAL_PER_STRATUM = 1000
 OOD_PER_STRATUM = 400
 DEFAULT_JACCARD_THRESHOLD = 0.50
 MINHASH_PRIME = (1 << 31) - 1  # 2,147,483,647; (P-1)^2 + (P-1) < 2^63, overflow-free in uint64.
-USER_AGENT = "ai-detector-paper/0.5"
+USER_AGENT = "ai-detector-paper/0.6"
 
 # Lowercase alphanumeric tokens for exact hashing and shingling (keeps terms like gpt4, 2021).
 SHINGLE_TOKEN_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)?")
@@ -142,6 +150,9 @@ ELLIPSE_TRAIT_COLS = (
 DATASET_LICENSES: dict[str, dict[str, str]] = {
     "liamdugan/raid": {
         "license": "MIT",
+        "revision": DATASET_REVISIONS["liamdugan/raid"],
+        "train_csv_lfs_sha256": RAID_TRAIN_CSV_LFS_SHA256,
+        "train_none_etag": RAID_TRAIN_NONE_ETAG,
         "provenance": "ACL 2024 human sources across 6 English prose domains + 6 chat models + 11 attacks",
         "url": "https://huggingface.co/datasets/liamdugan/raid",
         "citation": "Dugan et al. (ACL 2024), RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors",
@@ -149,6 +160,7 @@ DATASET_LICENSES: dict[str, dict[str, str]] = {
     },
     "qiaojin/PubMedQA:pqa_unlabeled": {
         "license": "MIT",
+        "revision": DATASET_REVISIONS["qiaojin/PubMedQA"],
         "provenance": "Strictly pre-2019 peer-reviewed PubMed biomedical abstracts (EMNLP 2019)",
         "url": "https://huggingface.co/datasets/qiaojin/PubMedQA",
         "citation": "Jin et al. (EMNLP-IJCNLP 2019), PubMedQA: A Dataset for Biomedical Research Question Answering",
@@ -156,6 +168,7 @@ DATASET_LICENSES: dict[str, dict[str, str]] = {
     },
     "gfissore/arxiv-abstracts-2021": {
         "license": "CC0-1.0",
+        "revision": DATASET_REVISIONS["gfissore/arxiv-abstracts-2021"],
         "provenance": "Strictly pre-2022 arXiv abstracts stratified evenly across 2017-2021 (YYMM IDs)",
         "url": "https://huggingface.co/datasets/gfissore/arxiv-abstracts-2021",
         "citation": "arXiv.org bulk metadata snapshot through Dec 2021 (Cornell University)",
@@ -163,6 +176,7 @@ DATASET_LICENSES: dict[str, dict[str, str]] = {
     },
     "scrosseye/ELLIPSE-Corpus": {
         "license": "CC-BY-4.0",
+        "revision": DATASET_REVISIONS["scrosseye/ELLIPSE-Corpus"],
         "provenance": "Pre-Nov-2022 US grades 8-12 ELL standardized-test essays (Kaggle Feedback Prize Aug-Nov 2022)",
         "url": "https://github.com/scrosseye/ELLIPSE-Corpus",
         "citation": "Crossley et al. (2023), International Journal of Learner Corpus Research 9(2): 248-269",
@@ -866,12 +880,25 @@ def _http_request(url: str, *, method: str = "GET", byte_range: tuple[int, int] 
     raise RuntimeError(f"HTTP failed after retries: {url}")
 
 
-def _content_length(url: str) -> int:
+def _content_length(
+    url: str,
+    *,
+    expected_bytes: int | None = None,
+    expected_etag: str | None = None,
+) -> int:
     _, headers = _http_request(url, method="HEAD", timeout=20)
-    cl = headers.get("Content-Length") or headers.get("content-length")
+    hdrs = {k.lower(): v for k, v in headers.items()}
+    cl = hdrs.get("content-length")
     if not cl or int(cl) <= 0:
         raise RuntimeError(f"missing Content-Length for {url}")
-    return int(cl)
+    size = int(cl)
+    if expected_bytes is not None and size != expected_bytes:
+        raise RuntimeError(f"Content-Length drift for {url}: got {size}, expected {expected_bytes}")
+    if expected_etag is not None:
+        etag = hdrs.get("etag")
+        if etag and etag != expected_etag:
+            raise RuntimeError(f"ETag drift for {url}: got {etag!r}, expected {expected_etag!r}")
+    return size
 
 
 def _fetch_raid_chunk(url: str, total_bytes: int, offset: int, span: int) -> list[dict]:
@@ -1059,7 +1086,11 @@ def fetch_raid_sources(
     else:
         none_rows = []
         none_seen: set[str] = set()
-        none_total = _content_length(RAID_TRAIN_NONE_URL)
+        none_total = _content_length(
+            RAID_TRAIN_NONE_URL,
+            expected_bytes=RAID_TRAIN_NONE_BYTES,
+            expected_etag=RAID_TRAIN_NONE_ETAG,
+        )
         print(f"[raid:none] mapping domain bounds in train_none.csv ({none_total / 1e6:.1f} MB)...", flush=True)
         none_bounds = _locate_domain_bounds(RAID_TRAIN_NONE_URL, none_total, n_probes=64)
         for dom in RAID_DOMAINS:
@@ -1142,7 +1173,7 @@ def fetch_raid_sources(
             continue
 
         if full_total is None or full_bounds is None:
-            full_total = _content_length(RAID_TRAIN_CSV_URL)
+            full_total = _content_length(RAID_TRAIN_CSV_URL, expected_bytes=RAID_TRAIN_CSV_BYTES)
             print(f"[raid:attacks] mapping domain bounds in train.csv ({full_total / 1e9:.2f} GB)...", flush=True)
             full_bounds = _locate_domain_bounds(RAID_TRAIN_CSV_URL, full_total, n_probes=64)
         if dom not in full_bounds:
@@ -1734,6 +1765,13 @@ def build_all(*, seed: int = SEED, force_fetch: bool = False) -> dict:
         "ticket": "AD-14",
         "seed": seed,
         "hygiene_applied": True,
+        "dataset_revisions": dict(DATASET_REVISIONS),
+        "source_artifacts": {
+            "raid_train_csv_lfs_sha256": RAID_TRAIN_CSV_LFS_SHA256,
+            "raid_train_csv_bytes": RAID_TRAIN_CSV_BYTES,
+            "raid_train_none_etag": RAID_TRAIN_NONE_ETAG,
+            "raid_train_none_bytes": RAID_TRAIN_NONE_BYTES,
+        },
         "minhash_config": {
             "shingle_k": 5,
             "num_perm": 128,

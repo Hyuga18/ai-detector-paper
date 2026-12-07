@@ -35,6 +35,12 @@ from baseline_ppl import DEVICE, FEATURES, ROOT, SEED, features, threshold_at_fp
 from train_roberta import score as roberta_score
 
 ROWS_API = "https://datasets-server.huggingface.co/rows"
+DATASET_REVISIONS: dict[str, str] = {
+    "liamdugan/raid": "865cac74188466cb0c3b7574a10204007b57a459",
+    "qiaojin/PubMedQA": "9001f2853fb87cab8d220904e0de81ac6973b318",
+    "gfissore/arxiv-abstracts-2021": "e4c5fbd4dec8e46a5dc869216fe1c94cc585757a",
+    "scrosseye/ELLIPSE-Corpus": "710963bbf1acf23a28e40643d9f937d06f047dd4",
+}
 RAID_PATH = ROOT / "data" / "raid_sample.jsonl"
 DATA_OUT = ROOT / "data" / "pre2022_human.jsonl"
 SCORES_CACHE = ROOT / "data" / "pre2022_human_scores.parquet"
@@ -166,14 +172,35 @@ def _primary_arxiv_category(cats) -> str:
     return "unknown"
 
 
-def _fetch_rows(dataset: str, config: str, split: str, offset: int, length: int) -> dict:
+def _fetch_rows(
+    dataset: str,
+    config: str,
+    split: str,
+    offset: int,
+    length: int,
+    *,
+    revision: str | None = None,
+) -> dict:
+    rev = DATASET_REVISIONS.get(dataset) if revision is None else revision
+    if not rev:
+        raise ValueError(f"unpinned dataset fetch: {dataset!r} has no pinned revision")
     q = urllib.parse.urlencode(
-        {"dataset": dataset, "config": config, "split": split, "offset": offset, "length": length}
+        {
+            "dataset": dataset,
+            "config": config,
+            "split": split,
+            "revision": rev,
+            "offset": offset,
+            "length": length,
+        }
     )
-    req = urllib.request.Request(f"{ROWS_API}?{q}", headers={"User-Agent": "ai-detector-paper/0.2"})
+    req = urllib.request.Request(f"{ROWS_API}?{q}", headers={"User-Agent": "ai-detector-paper/0.6"})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
+                x_rev = r.headers.get("X-Revision")
+                if x_rev and x_rev != rev:
+                    raise RuntimeError(f"revision mismatch for {dataset}: got {x_rev!r}, expected {rev!r}")
                 return json.load(r)
         except urllib.error.HTTPError as exc:
             if 400 <= exc.code < 500 and exc.code != 429:
@@ -566,6 +593,11 @@ def summarize(
     has_cliche = full["ai_cliche_count"] > 0
     return {
         "n_total": int(len(full)),
+        "dataset_revisions": {
+            "qiaojin/PubMedQA": DATASET_REVISIONS["qiaojin/PubMedQA"],
+            "gfissore/arxiv-abstracts-2021": DATASET_REVISIONS["gfissore/arxiv-abstracts-2021"],
+            "liamdugan/raid": DATASET_REVISIONS["liamdugan/raid"],
+        },
         "counts_by_domain": {d: int(c) for d, c in full.domain.value_counts().sort_index().items()},
         "raid_overlap_in_final_corpus": 0,
         "raid_overlap_skipped_during_fetch": None if overlap_skipped is None else int(overlap_skipped),

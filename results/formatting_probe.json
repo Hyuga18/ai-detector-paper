@@ -1,0 +1,1206 @@
+{
+  "seed": 13,
+  "n_boot": 2000,
+  "resample_unit": "source_id",
+  "features": [
+    "newline_count",
+    "newline_density",
+    "double_newline_count",
+    "curly_quote_density",
+    "straight_quote_density",
+    "curly_quote_share",
+    "double_space_count",
+    "trailing_whitespace_lines",
+    "space_before_punct_count",
+    "non_ascii_ratio"
+  ],
+  "hygiene_parity_verified": true,
+  "all_train_test": {
+    "raw": {
+      "overall": {
+        "estimate": 0.936,
+        "ci_low": 0.9166,
+        "ci_high": 0.9535,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 462
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 125,
+          "n_human": 50,
+          "n_ai": 75,
+          "estimate": 0.952,
+          "ci_low": 0.9038,
+          "ci_high": 0.9891,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 65
+        },
+        "books": {
+          "n": 132,
+          "n_human": 63,
+          "n_ai": 69,
+          "estimate": 0.916,
+          "ci_low": 0.8593,
+          "ci_high": 0.9648,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 92
+        },
+        "news": {
+          "n": 122,
+          "n_human": 54,
+          "n_ai": 68,
+          "estimate": 0.9736,
+          "ci_low": 0.938,
+          "ci_high": 0.999,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 78
+        },
+        "reddit": {
+          "n": 119,
+          "n_human": 60,
+          "n_ai": 59,
+          "estimate": 0.8831,
+          "ci_low": 0.8127,
+          "ci_high": 0.9477,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 82
+        },
+        "reviews": {
+          "n": 94,
+          "n_human": 47,
+          "n_ai": 47,
+          "estimate": 0.8665,
+          "ci_low": 0.7892,
+          "ci_high": 0.9322,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 60
+        },
+        "wiki": {
+          "n": 126,
+          "n_human": 51,
+          "n_ai": 75,
+          "estimate": 0.9852,
+          "ci_low": 0.9585,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 85
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "double_newline_count",
+          "weight": 5.893,
+          "abs_weight": 5.893,
+          "test_human_mean": 0.05846,
+          "test_ai_mean": 3.54962
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": -0.9933,
+          "abs_weight": 0.9933,
+          "test_human_mean": 0.09846,
+          "test_ai_mean": 0.49873
+        },
+        {
+          "feature": "newline_count",
+          "weight": -0.6115,
+          "abs_weight": 0.6115,
+          "test_human_mean": 3.51385,
+          "test_ai_mean": 7.76845
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": 0.5583,
+          "abs_weight": 0.5583,
+          "test_human_mean": 0.01096,
+          "test_ai_mean": 0.04695
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.5358,
+          "abs_weight": 0.5358,
+          "test_human_mean": 0.00356,
+          "test_ai_mean": 0.00363
+        },
+        {
+          "feature": "newline_density",
+          "weight": -0.4394,
+          "abs_weight": 0.4394,
+          "test_human_mean": 0.00245,
+          "test_ai_mean": 0.00427
+        },
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.4006,
+          "abs_weight": 0.4006,
+          "test_human_mean": 0.16923,
+          "test_ai_mean": 0.0229
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.3187,
+          "abs_weight": 0.3187,
+          "test_human_mean": 0.0923,
+          "test_ai_mean": 0.01637
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": -0.1641,
+          "abs_weight": 0.1641,
+          "test_human_mean": 0.00059,
+          "test_ai_mean": 6e-05
+        },
+        {
+          "feature": "double_space_count",
+          "weight": -0.0307,
+          "abs_weight": 0.0307,
+          "test_human_mean": 1.70769,
+          "test_ai_mean": 2.59796
+        }
+      ]
+    },
+    "hygiene": {
+      "overall": {
+        "estimate": 0.9034,
+        "ci_low": 0.8767,
+        "ci_high": 0.9282,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 462
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 125,
+          "n_human": 50,
+          "n_ai": 75,
+          "estimate": 0.6128,
+          "ci_low": 0.5137,
+          "ci_high": 0.7069,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 65
+        },
+        "books": {
+          "n": 132,
+          "n_human": 63,
+          "n_ai": 69,
+          "estimate": 0.9121,
+          "ci_low": 0.8529,
+          "ci_high": 0.9638,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 92
+        },
+        "news": {
+          "n": 122,
+          "n_human": 54,
+          "n_ai": 68,
+          "estimate": 0.9894,
+          "ci_low": 0.9709,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 78
+        },
+        "reddit": {
+          "n": 119,
+          "n_human": 60,
+          "n_ai": 59,
+          "estimate": 0.8508,
+          "ci_low": 0.7451,
+          "ci_high": 0.9393,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 82
+        },
+        "reviews": {
+          "n": 94,
+          "n_human": 47,
+          "n_ai": 47,
+          "estimate": 0.8803,
+          "ci_low": 0.811,
+          "ci_high": 0.9396,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 60
+        },
+        "wiki": {
+          "n": 126,
+          "n_human": 51,
+          "n_ai": 75,
+          "estimate": 0.9867,
+          "ci_low": 0.9605,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 85
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "newline_density",
+          "weight": 2.212,
+          "abs_weight": 2.212,
+          "test_human_mean": 8e-05,
+          "test_ai_mean": 0.00416
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": -1.2668,
+          "abs_weight": 1.2668,
+          "test_human_mean": 0.00112,
+          "test_ai_mean": 0.00436
+        },
+        {
+          "feature": "newline_count",
+          "weight": 0.694,
+          "abs_weight": 0.694,
+          "test_human_mean": 0.11692,
+          "test_ai_mean": 7.45038
+        },
+        {
+          "feature": "double_newline_count",
+          "weight": 0.694,
+          "abs_weight": 0.694,
+          "test_human_mean": 0.05846,
+          "test_ai_mean": 3.72519
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.3602,
+          "abs_weight": 0.3602,
+          "test_human_mean": 0.00358,
+          "test_ai_mean": 0.00374
+        },
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.3158,
+          "abs_weight": 0.3158,
+          "test_human_mean": 0.17538,
+          "test_ai_mean": 0.02545
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.1474,
+          "abs_weight": 0.1474,
+          "test_human_mean": 0.0923,
+          "test_ai_mean": 0.01637
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": -0.1011,
+          "abs_weight": 0.1011,
+          "test_human_mean": 0.0006,
+          "test_ai_mean": 7e-05
+        },
+        {
+          "feature": "double_space_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        }
+      ]
+    },
+    "hygiene_collapse_newlines": {
+      "overall": {
+        "estimate": 0.5916,
+        "ci_low": 0.5482,
+        "ci_high": 0.6332,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 462
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 125,
+          "n_human": 50,
+          "n_ai": 75,
+          "estimate": 0.4889,
+          "ci_low": 0.4125,
+          "ci_high": 0.5662,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 65
+        },
+        "books": {
+          "n": 132,
+          "n_human": 63,
+          "n_ai": 69,
+          "estimate": 0.6882,
+          "ci_low": 0.5911,
+          "ci_high": 0.7825,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 92
+        },
+        "news": {
+          "n": 122,
+          "n_human": 54,
+          "n_ai": 68,
+          "estimate": 0.6936,
+          "ci_low": 0.5926,
+          "ci_high": 0.7919,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 78
+        },
+        "reddit": {
+          "n": 119,
+          "n_human": 60,
+          "n_ai": 59,
+          "estimate": 0.6393,
+          "ci_low": 0.512,
+          "ci_high": 0.7487,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 82
+        },
+        "reviews": {
+          "n": 94,
+          "n_human": 47,
+          "n_ai": 47,
+          "estimate": 0.4122,
+          "ci_low": 0.2887,
+          "ci_high": 0.5315,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 60
+        },
+        "wiki": {
+          "n": 126,
+          "n_human": 51,
+          "n_ai": 75,
+          "estimate": 0.6308,
+          "ci_low": 0.5137,
+          "ci_high": 0.7421,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 85
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.5891,
+          "abs_weight": 0.5891,
+          "test_human_mean": 0.17538,
+          "test_ai_mean": 0.02545
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": -0.4095,
+          "abs_weight": 0.4095,
+          "test_human_mean": 0.00112,
+          "test_ai_mean": 0.00438
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.2381,
+          "abs_weight": 0.2381,
+          "test_human_mean": 0.0923,
+          "test_ai_mean": 0.01637
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.1246,
+          "abs_weight": 0.1246,
+          "test_human_mean": 0.00358,
+          "test_ai_mean": 0.00375
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": -0.1136,
+          "abs_weight": 0.1136,
+          "test_human_mean": 0.0006,
+          "test_ai_mean": 7e-05
+        },
+        {
+          "feature": "newline_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "newline_density",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "double_newline_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "double_space_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        }
+      ]
+    },
+    "hygiene_minus_raw": {
+      "overall": {
+        "diff": -0.0327,
+        "ci_low": -0.0512,
+        "ci_high": -0.0142,
+        "excludes_zero": true,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 462
+      },
+      "by_domain": {
+        "abstracts": {
+          "diff": -0.3392,
+          "ci_low": -0.4223,
+          "ci_high": -0.2578,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 65
+        },
+        "books": {
+          "diff": -0.0039,
+          "ci_low": -0.0327,
+          "ci_high": 0.0177,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 92
+        },
+        "news": {
+          "diff": 0.0158,
+          "ci_low": -0.0177,
+          "ci_high": 0.054,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 78
+        },
+        "reddit": {
+          "diff": -0.0322,
+          "ci_low": -0.1263,
+          "ci_high": 0.0322,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 82
+        },
+        "reviews": {
+          "diff": 0.0138,
+          "ci_low": -0.0101,
+          "ci_high": 0.0513,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 60
+        },
+        "wiki": {
+          "diff": 0.0014,
+          "ci_low": -0.0018,
+          "ci_high": 0.0059,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 85
+        }
+      }
+    },
+    "hygiene_collapse_newlines_minus_raw": {
+      "overall": {
+        "diff": -0.3444,
+        "ci_low": -0.3877,
+        "ci_high": -0.3032,
+        "excludes_zero": true,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 462
+      },
+      "by_domain": {
+        "abstracts": {
+          "diff": -0.4631,
+          "ci_low": -0.5509,
+          "ci_high": -0.3727,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 65
+        },
+        "books": {
+          "diff": -0.2279,
+          "ci_low": -0.3233,
+          "ci_high": -0.1378,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 92
+        },
+        "news": {
+          "diff": -0.28,
+          "ci_low": -0.3907,
+          "ci_high": -0.1744,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 78
+        },
+        "reddit": {
+          "diff": -0.2438,
+          "ci_low": -0.3724,
+          "ci_high": -0.138,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 82
+        },
+        "reviews": {
+          "diff": -0.4543,
+          "ci_low": -0.5822,
+          "ci_high": -0.3268,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 60
+        },
+        "wiki": {
+          "diff": -0.3544,
+          "ci_low": -0.4679,
+          "ci_high": -0.25,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 85
+        }
+      }
+    },
+    "split_sizes": {
+      "train_n": 2052,
+      "train_human": 1004,
+      "train_ai": 1048,
+      "test_n": 718,
+      "test_human": 325,
+      "test_ai": 393
+    }
+  },
+  "clean_only_attack_none": {
+    "raw": {
+      "overall": {
+        "estimate": 0.9252,
+        "ci_low": 0.8948,
+        "ci_high": 0.9508,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 389
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 90,
+          "n_human": 41,
+          "n_ai": 49,
+          "estimate": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "books": {
+          "n": 103,
+          "n_human": 55,
+          "n_ai": 48,
+          "estimate": 0.9174,
+          "ci_low": 0.8429,
+          "ci_high": 0.9759,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 79
+        },
+        "news": {
+          "n": 89,
+          "n_human": 50,
+          "n_ai": 39,
+          "estimate": 0.9872,
+          "ci_low": 0.9665,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 63
+        },
+        "reddit": {
+          "n": 96,
+          "n_human": 58,
+          "n_ai": 38,
+          "estimate": 0.8108,
+          "ci_low": 0.6687,
+          "ci_high": 0.9207,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 71
+        },
+        "reviews": {
+          "n": 66,
+          "n_human": 45,
+          "n_ai": 21,
+          "estimate": 0.8053,
+          "ci_low": 0.6751,
+          "ci_high": 0.9092,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "wiki": {
+          "n": 92,
+          "n_human": 49,
+          "n_ai": 43,
+          "estimate": 0.9796,
+          "ci_low": 0.9384,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 70
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "double_newline_count",
+          "weight": 6.217,
+          "abs_weight": 6.217,
+          "test_human_mean": 0.00671,
+          "test_ai_mean": 3.28151
+        },
+        {
+          "feature": "newline_count",
+          "weight": -2.0126,
+          "abs_weight": 2.0126,
+          "test_human_mean": 3.0906,
+          "test_ai_mean": 6.97059
+        },
+        {
+          "feature": "double_space_count",
+          "weight": -1.5541,
+          "abs_weight": 1.5541,
+          "test_human_mean": 0.3255,
+          "test_ai_mean": 0.12185
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": -1.1284,
+          "abs_weight": 1.1284,
+          "test_human_mean": 0.00118,
+          "test_ai_mean": 0.00709
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.4862,
+          "abs_weight": 0.4862,
+          "test_human_mean": 0.00356,
+          "test_ai_mean": 0.00339
+        },
+        {
+          "feature": "newline_density",
+          "weight": 0.4632,
+          "abs_weight": 0.4632,
+          "test_human_mean": 0.00223,
+          "test_ai_mean": 0.00402
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.4378,
+          "abs_weight": 0.4378,
+          "test_human_mean": 0.09731,
+          "test_ai_mean": 0.01919
+        },
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.2134,
+          "abs_weight": 0.2134,
+          "test_human_mean": 0.18121,
+          "test_ai_mean": 0.02101
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": -0.2027,
+          "abs_weight": 0.2027,
+          "test_human_mean": 0.04362,
+          "test_ai_mean": 0.28151
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": 0.0341,
+          "abs_weight": 0.0341,
+          "test_human_mean": 0.00064,
+          "test_ai_mean": 7e-05
+        }
+      ]
+    },
+    "hygiene": {
+      "overall": {
+        "estimate": 0.8973,
+        "ci_low": 0.8593,
+        "ci_high": 0.931,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 389
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 90,
+          "n_human": 41,
+          "n_ai": 49,
+          "estimate": 0.6804,
+          "ci_low": 0.5762,
+          "ci_high": 0.7786,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "books": {
+          "n": 103,
+          "n_human": 55,
+          "n_ai": 48,
+          "estimate": 0.9212,
+          "ci_low": 0.8481,
+          "ci_high": 0.977,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 79
+        },
+        "news": {
+          "n": 89,
+          "n_human": 50,
+          "n_ai": 39,
+          "estimate": 0.9923,
+          "ci_low": 0.9785,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 63
+        },
+        "reddit": {
+          "n": 96,
+          "n_human": 58,
+          "n_ai": 38,
+          "estimate": 0.8407,
+          "ci_low": 0.6994,
+          "ci_high": 0.9476,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 71
+        },
+        "reviews": {
+          "n": 66,
+          "n_human": 45,
+          "n_ai": 21,
+          "estimate": 0.791,
+          "ci_low": 0.6596,
+          "ci_high": 0.8986,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "wiki": {
+          "n": 92,
+          "n_human": 49,
+          "n_ai": 43,
+          "estimate": 0.9782,
+          "ci_low": 0.9345,
+          "ci_high": 1.0,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 70
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "newline_density",
+          "weight": 2.0082,
+          "abs_weight": 2.0082,
+          "test_human_mean": 1e-05,
+          "test_ai_mean": 0.00371
+        },
+        {
+          "feature": "newline_count",
+          "weight": 1.5488,
+          "abs_weight": 1.5488,
+          "test_human_mean": 0.01342,
+          "test_ai_mean": 6.56303
+        },
+        {
+          "feature": "double_newline_count",
+          "weight": 1.5488,
+          "abs_weight": 1.5488,
+          "test_human_mean": 0.00671,
+          "test_ai_mean": 3.28151
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": -1.0631,
+          "abs_weight": 1.0631,
+          "test_human_mean": 0.00117,
+          "test_ai_mean": 0.00709
+        },
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.3583,
+          "abs_weight": 0.3583,
+          "test_human_mean": 0.18792,
+          "test_ai_mean": 0.02101
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.2923,
+          "abs_weight": 0.2923,
+          "test_human_mean": 0.00356,
+          "test_ai_mean": 0.0034
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.2297,
+          "abs_weight": 0.2297,
+          "test_human_mean": 0.09731,
+          "test_ai_mean": 0.01919
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": -0.1242,
+          "abs_weight": 0.1242,
+          "test_human_mean": 0.00064,
+          "test_ai_mean": 7e-05
+        },
+        {
+          "feature": "double_space_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        }
+      ]
+    },
+    "hygiene_collapse_newlines": {
+      "overall": {
+        "estimate": 0.5994,
+        "ci_low": 0.5472,
+        "ci_high": 0.6534,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 389
+      },
+      "by_domain": {
+        "abstracts": {
+          "n": 90,
+          "n_human": 41,
+          "n_ai": 49,
+          "estimate": 0.4848,
+          "ci_low": 0.3924,
+          "ci_high": 0.5766,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "books": {
+          "n": 103,
+          "n_human": 55,
+          "n_ai": 48,
+          "estimate": 0.6627,
+          "ci_low": 0.5529,
+          "ci_high": 0.7704,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 79
+        },
+        "news": {
+          "n": 89,
+          "n_human": 50,
+          "n_ai": 39,
+          "estimate": 0.6897,
+          "ci_low": 0.5579,
+          "ci_high": 0.8141,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 63
+        },
+        "reddit": {
+          "n": 96,
+          "n_human": 58,
+          "n_ai": 38,
+          "estimate": 0.6679,
+          "ci_low": 0.5194,
+          "ci_high": 0.7931,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 71
+        },
+        "reviews": {
+          "n": 66,
+          "n_human": 45,
+          "n_ai": 21,
+          "estimate": 0.4587,
+          "ci_low": 0.2785,
+          "ci_high": 0.6677,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "wiki": {
+          "n": 92,
+          "n_human": 49,
+          "n_ai": 43,
+          "estimate": 0.5373,
+          "ci_low": 0.409,
+          "ci_high": 0.6729,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 70
+        }
+      },
+      "top_feature_weights": [
+        {
+          "feature": "space_before_punct_count",
+          "weight": -0.6362,
+          "abs_weight": 0.6362,
+          "test_human_mean": 0.18792,
+          "test_ai_mean": 0.02101
+        },
+        {
+          "feature": "curly_quote_share",
+          "weight": -0.4253,
+          "abs_weight": 0.4253,
+          "test_human_mean": 0.09731,
+          "test_ai_mean": 0.01919
+        },
+        {
+          "feature": "non_ascii_ratio",
+          "weight": -0.2909,
+          "abs_weight": 0.2909,
+          "test_human_mean": 0.00117,
+          "test_ai_mean": 0.00712
+        },
+        {
+          "feature": "straight_quote_density",
+          "weight": -0.119,
+          "abs_weight": 0.119,
+          "test_human_mean": 0.00356,
+          "test_ai_mean": 0.00341
+        },
+        {
+          "feature": "curly_quote_density",
+          "weight": 0.0325,
+          "abs_weight": 0.0325,
+          "test_human_mean": 0.00064,
+          "test_ai_mean": 7e-05
+        },
+        {
+          "feature": "newline_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "newline_density",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "double_newline_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "double_space_count",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        },
+        {
+          "feature": "trailing_whitespace_lines",
+          "weight": 0.0,
+          "abs_weight": 0.0,
+          "test_human_mean": 0.0,
+          "test_ai_mean": 0.0
+        }
+      ]
+    },
+    "hygiene_minus_raw": {
+      "overall": {
+        "diff": -0.0279,
+        "ci_low": -0.0492,
+        "ci_high": -0.0053,
+        "excludes_zero": true,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 389
+      },
+      "by_domain": {
+        "abstracts": {
+          "diff": -0.3196,
+          "ci_low": -0.4238,
+          "ci_high": -0.2214,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "books": {
+          "diff": 0.0038,
+          "ci_low": -0.0008,
+          "ci_high": 0.012,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 79
+        },
+        "news": {
+          "diff": 0.0051,
+          "ci_low": -0.0155,
+          "ci_high": 0.0295,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 63
+        },
+        "reddit": {
+          "diff": 0.0299,
+          "ci_low": -0.0337,
+          "ci_high": 0.1125,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 71
+        },
+        "reviews": {
+          "diff": -0.0143,
+          "ci_low": -0.0441,
+          "ci_high": 0.0121,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "wiki": {
+          "diff": -0.0014,
+          "ci_low": -0.0074,
+          "ci_high": 0.001,
+          "excludes_zero": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 70
+        }
+      }
+    },
+    "hygiene_collapse_newlines_minus_raw": {
+      "overall": {
+        "diff": -0.3258,
+        "ci_low": -0.3745,
+        "ci_high": -0.2766,
+        "excludes_zero": true,
+        "n_boot": 2000,
+        "n_valid": 2000,
+        "n_groups": 389
+      },
+      "by_domain": {
+        "abstracts": {
+          "diff": -0.5152,
+          "ci_low": -0.6076,
+          "ci_high": -0.4234,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "books": {
+          "diff": -0.2547,
+          "ci_low": -0.3625,
+          "ci_high": -0.1499,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 79
+        },
+        "news": {
+          "diff": -0.2974,
+          "ci_low": -0.4286,
+          "ci_high": -0.1735,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 63
+        },
+        "reddit": {
+          "diff": -0.1429,
+          "ci_low": -0.2609,
+          "ci_high": -0.052,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 71
+        },
+        "reviews": {
+          "diff": -0.3466,
+          "ci_low": -0.5544,
+          "ci_high": -0.1406,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 53
+        },
+        "wiki": {
+          "diff": -0.4423,
+          "ci_low": -0.5674,
+          "ci_high": -0.3148,
+          "excludes_zero": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 70
+        }
+      }
+    },
+    "split_sizes": {
+      "train_n": 1558,
+      "train_human": 919,
+      "train_ai": 639,
+      "test_n": 536,
+      "test_human": 298,
+      "test_ai": 238
+    }
+  }
+}

@@ -6,25 +6,27 @@ An open-source research codebase for studying commercial AI-writing detection as
 
 - **No probing or scraping commercial detectors.** Every Turnitin figure referenced in the accompanying paper comes from public documentation or peer-reviewed independent evaluations.
 - **No evasion tools.** Watermark robustness and homoglyph/zero-width tests live strictly inside evaluation harnesses to test and harden the detector, never in runtime preprocessing or as standalone bypassers.
-- **Evidence, never proof.** A universal 100% AI detector is impossible as model distributions approach human text (Sadasivan et al., 2023). The goal here is bounded low false positives (`<= 0.5% to 1%` per calibrated domain stratum) paired with explicit abstention (`Inconclusive`) when inputs are short, out of distribution, or disputed across model families.
+- **Evidence, never proof.** A universal 100% AI detector is impossible as model distributions approach human text (Sadasivan et al., 2023). The v1 goal is bounded human false positives (**`<= 1.0%` per calibrated domain stratum** on `>= 150`-word scored documents, proven by exact one-sided 95% Clopper-Pearson upper bounds; proving `<= 0.5%` requires a v2 OOD pool expansion, see `docs/ad16_calibration_spec.md`) paired with explicit abstention (`Inconclusive`) on short, out-of-distribution, or disputed inputs.
 
 ## Empirical results so far
 
+All 95% confidence intervals below come from paired `source_id`-grouped bootstrap resampling (`2,000` resamples, `seed = 13`, cached scores only, `results/validity_bootstrap_ci.json` and `results/formatting_probe.json`).
+
 ### 1. RAID baselines (2,406-row balanced sample, seed 13)
 
-Three baseline detectors were evaluated on clean RAID (`abstracts`, `books`, `news`; 6 chat models; `n_test = 540`) and on paraphrased RAID texts. Numbers below match the committed `results/*.json` files directly: `baseline_ppl.py` and `baseline_binoculars.py` scored all `604` paraphrased rows, while `train_roberta.py` dropped `91` paraphrased rows whose `source_id` appeared in training (`n = 513`).
+Three baseline detectors were evaluated on clean RAID (`abstracts`, `books`, `news`; 6 chat models; `n_test = 540`) and on paraphrased RAID texts (`results/baseline_ppl.json`, `results/baseline_binoculars.json`, `results/roberta.json`, and `results/validity_bootstrap_ci.json`). `baseline_ppl.py` and `baseline_binoculars.py` scored all `604` paraphrased rows, while `train_roberta.py` dropped `91` paraphrased rows whose `source_id` appeared in training (`n = 513`).
 
-| Detector | Clean AUROC | Clean TPR at 1% FPR | Paraphrased n | Paraphrased AUROC | Paraphrased AI recall | AI-paraphrased human flagged |
+| Detector | Clean AUROC (95% CI) | Clean TPR at 1% FPR (95% CI) | Paraphrased n | Paraphrased AUROC (95% CI) | Paraphrased AI recall (95% CI) | AI-paraphrased human flagged |
 |---|---:|---:|---:|---:|---:|---:|
-| GPT-2 perplexity + LR (`baseline_ppl.py`) | 0.923 | 0.68 | 604 | 0.807 | 0.48 | 0.09 |
-| Binoculars Qwen2.5-0.5B (`baseline_binoculars.py`) | 0.889 | 0.55 | 604 | **0.877** | 0.72 | 0.14 |
-| DistilRoBERTa (`train_roberta.py`) | **0.998** | **0.99** | 513 | 0.845 | **0.80** | 0.25 |
+| GPT-2 perplexity + LR (`baseline_ppl.py`) | 0.9226 [0.8958, 0.9470] | 0.6778 [0.6182, 0.7336] | 604 | 0.8065 [0.7668, 0.8439] | 0.4770 [0.4164, 0.5372] | 0.0900 |
+| Binoculars Qwen2.5-0.5B (`baseline_binoculars.py`) | 0.8894 [0.8566, 0.9169] | 0.5481 [0.4908, 0.6087] | 604 | **0.8765** [0.8457, 0.9037] | 0.7204 [0.6656, 0.7698] | 0.1433 |
+| DistilRoBERTa (`train_roberta.py`) | **0.9983** [0.9954, 1.0000] | **0.9926** [0.9813, 1.0000] | 513 | 0.8449 [0.8072, 0.8803] | **0.8016** [0.7451, 0.8538] | 0.2529 |
 
-*Caveats found during auditing:* Baseline 3's `0.998` clean AUROC is inflated by in-distribution evaluation, row-level `source_id` overlap in the clean split, test-set threshold fitting, and a formatting shortcut proved below. Fixing those splits with `GroupShuffleSplit(groups=source_id)` and a separate human calibration pool is part of v1.
+*Pairwise checks and caveats:* On clean test, `DistilRoBERTa > PPL+LR > Binoculars` all exclude `0` in paired CIs, but Baseline 3's `0.9983` clean AUROC is inflated by in-distribution evaluation, row-level `source_id` overlap in the clean split, test-set threshold fitting, and the formatting shortcut proved below. On the shared leak-free `n = 513` paraphrase subset, Binoculars (`0.8869`) beats GPT-2 PPL+LR (`0.8017`; diff `+0.0852 [+0.0441, +0.1289]`), while Binoculars vs DistilRoBERTa (`0.8449`; diff `+0.0419 [-0.0029, +0.0877]`) and DistilRoBERTa vs PPL+LR (`+0.0432 [-0.0178, +0.1017]`) are within noise.
 
 ### 2. Pre-2022 human academic OOD check and causal newline shortcut (`eval_pre2022_human.py`)
 
-Evaluated all three baselines (at their clean-RAID 1% FPR thresholds) on **600 verified pre-November-2022 human academic texts** with zero overlap against RAID: 300 pre-2019 PubMedQA biomedical papers, 200 non-CS arXiv abstracts (2019 to 2021), and 100 CS arXiv abstracts (2019 to 2021).
+Evaluated all three baselines (at their clean-RAID 1% FPR thresholds) on **600 verified pre-November-2022 human academic texts** with zero overlap against RAID (`results/pre2022_human_eval.json`): 300 pre-2019 PubMedQA biomedical papers, 200 non-CS arXiv abstracts (2019 to 2021), and 100 CS arXiv abstracts (2019 to 2021).
 
 | Detector | Overall OOD FPR (n=600) | PubMed biomed (n=300) | arXiv non-CS (n=200) | arXiv CS (n=100) |
 |---|---:|---:|---:|---:|
@@ -56,40 +58,69 @@ Evaluated all three baselines (at their clean-RAID 1% FPR thresholds) on **600 v
 | GPT-2 PPL + LR | Clean raw | 0.9243 | 0.69 | 0.01 | - | - |
 | GPT-2 PPL + LR | Clean with hygiene* | 0.8918 | 0.69 | 0.05 | - | - |
 | GPT-2 PPL + LR | 10% homoglyphs (no hygiene) | 0.2137 | 0.00 | 0.01 | - | - |
-| GPT-2 PPL + LR | 10% homoglyphs (with hygiene)* | **0.8918** | **0.69** | 0.05 | 1.00 | 1.00 |
+| GPT-2 PPL + LR | 10% homoglyphs (with hygiene)* | **0.8918** | **0.69** | **0.05** | 1.00 | 1.00 |
 | GPT-2 PPL + LR | 10% zero-width (no hygiene) | 0.4295 | 0.00 | 0.01 | - | - |
-| GPT-2 PPL + LR | 10% zero-width (with hygiene)* | **0.8918** | **0.69** | 0.05 | 1.00 | 0.98 |
+| GPT-2 PPL + LR | 10% zero-width (with hygiene)* | **0.8918** | **0.69** | **0.05** | 1.00 | 0.98 |
 
-*\*Note on `ppl_lr` human FPR:* `baseline_ppl.py` was trained and thresholded on raw RAID text and treats `\n+` as sentence boundaries for burstiness, so unwrapping hard RAID `\n` line breaks raises its clean human FPR from `0.01` to `0.05` (while Binoculars stays at `0.01`). All v1 and v2 pipelines run `hygiene.clean_hygiene()` before training and calibration.
+*Note on `ppl_lr` human FPR:* `baseline_ppl.py` was trained and thresholded on raw RAID text and treats `\n+` as sentence boundaries for burstiness, so unwrapping hard RAID `\n` line breaks raises its clean human FPR from `0.01` to `0.05` (while Binoculars stays at `0.01`). All v1 and v2 pipelines run `hygiene.clean_hygiene()` before training and calibration.
 
-### 4. Zero-shot scaling, Fast-DetectGPT, and Lastde (`zeroshot.py`, `eval_zeroshot_scaling.py`)
+### 4. Zero-shot scaling, Fast-DetectGPT, and Lastde (`zeroshot.py`, `eval_zeroshot_scaling.py`, `eval_validity_audit.py`)
 
-Scored all `2,945` unique documents after `hygiene.clean_hygiene()` using `Qwen2.5-0.5B` and `Qwen2.5-1.5B` base/instruct pairs (fp16 on MPS; chunked fp32 logits, `use_cache=False`, atomic 200-doc checkpoints; `1.5b` finished in `2,146.0s`). Clean RAID is split 50/50 with `GroupShuffleSplit(groups=source_id, random_state=13)` into disjoint calibration (`n = 908`, `443` human) and locked test (`n = 889`, `457` human) sets with zero `source_id` overlap; `56` paraphrased rows sharing a calibration `source_id` are dropped (`n = 548` remaining). All `1%` and `5%` FPR thresholds are frozen on calibration only (`results/zeroshot_scaling.json`).
+Scored all `2,945` unique documents after `hygiene.clean_hygiene()` using `Qwen2.5-0.5B` and `Qwen2.5-1.5B` base/instruct pairs (fp16 on MPS; chunked fp32 logits, `use_cache=False`, atomic 200-doc checkpoints; `1.5b` finished in `2,146.0s`). Clean RAID is split 50/50 with `GroupShuffleSplit(groups=source_id, random_state=13)` into disjoint calibration (`n = 908`, `443` human) and locked test (`n = 889`, `457` human) sets with zero `source_id` overlap; `56` paraphrased rows sharing a calibration `source_id` are dropped (`n = 548` remaining, balanced across `abstracts`, `books`, and `news`). All `1%` and `5%` FPR thresholds are frozen on calibration only (`results/zeroshot_scaling.json`, 95% CIs from `results/validity_bootstrap_ci.json`).
 
-| Scale | Statistic | Clean AUROC | GPT-4 AUROC | Clean TPR @cal 1% | Test FPR @cal 1% | Paraphrase AUROC | Para AI recall | Pre-2022 OOD FPR (n=600) | OOD CP95 upper |
+| Scale | Statistic | Clean AUROC (95% CI) | GPT-4 AUROC (95% CI) | Clean TPR @cal 1% (95% CI) | Test FPR @cal 1% | Paraphrase AUROC (95% CI) | Para AI recall (95% CI) | Pre-2022 OOD FPR (n=600) | OOD CP95 upper |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `0.5b` | `binoculars` | 0.8530 | 0.7919 | **56.25%** | 0.66% | 0.8726 | 68.13% | 1.33% (8) | 2.39% |
-| `0.5b` | `fast_detect_pair` | 0.8481 | 0.7881 | 49.07% | 0.66% | 0.8126 | 64.47% | 0.50% (3) | 1.29% |
-| `0.5b` | `fast_detect_base` | 0.8299 | 0.7395 | 42.36% | 0.66% | 0.7965 | 60.44% | 0.50% (3) | 1.29% |
-| `0.5b` | `fast_detect_inst` | 0.8501 | 0.7830 | 48.15% | 0.66% | 0.8094 | 60.07% | **0.33%** (2) | **1.05%** |
-| `0.5b` | `lastde_inst` | 0.8870 | **0.8388** | 32.64% | 0.88% | 0.7513 | 2.93% | 3.17% (19) | 4.61% |
-| `0.5b` | `lastde_plus` | 0.8505 | 0.7837 | 50.00% | 0.66% | 0.8178 | 62.64% | 0.50% (3) | 1.29% |
-| `1.5b` | `binoculars` | 0.8464 | 0.8090 | 51.62% | 0.44% | **0.8827** | **72.16%** | 1.33% (8) | 2.39% |
-| `1.5b` | `fast_detect_pair` | 0.8414 | 0.8084 | 42.13% | **0.22%** | 0.8220 | 64.84% | 0.50% (3) | 1.29% |
-| `1.5b` | `fast_detect_base` | 0.8279 | 0.7665 | 42.82% | **0.22%** | 0.8048 | 65.20% | 0.67% (4) | 1.52% |
-| `1.5b` | `fast_detect_inst` | 0.8128 | 0.7395 | 42.13% | **0.22%** | 0.7571 | 60.07% | 0.50% (3) | 1.29% |
-| `1.5b` | `lastde_inst` | **0.8873** | 0.8187 | 32.87% | 0.44% | 0.7345 | 0.37% | 2.17% (13) | 3.42% |
-| `1.5b` | `lastde_plus` | 0.8129 | 0.7402 | 40.51% | **0.22%** | 0.7680 | 60.81% | 0.50% (3) | 1.29% |
+| `0.5b` | `binoculars` | 0.8530 [0.8252, 0.8796] | 0.7919 [0.7343, 0.8463] | **56.25%** [51.38%, 61.29%] | 0.66% | 0.8726 [0.8416, 0.9020] | 68.13% [62.32%, 73.55%] | 1.33% (8) | 2.39% |
+| `0.5b` | `fast_detect_pair` | 0.8481 [0.8209, 0.8748] | 0.7881 [0.7307, 0.8407] | 49.07% [44.42%, 53.97%] | 0.66% | 0.8126 [0.7743, 0.8483] | 64.47% [58.55%, 70.07%] | 0.50% (3) | 1.29% |
+| `0.5b` | `fast_detect_base` | 0.8299 [0.8007, 0.8581] | 0.7395 [0.6790, 0.7958] | 42.36% [37.58%, 47.05%] | 0.66% | 0.7965 [0.7575, 0.8325] | 60.44% [54.18%, 66.29%] | 0.50% (3) | 1.29% |
+| `0.5b` | `fast_detect_inst` | 0.8501 [0.8241, 0.8760] | 0.7830 [0.7323, 0.8304] | 48.15% [43.71%, 52.62%] | 0.66% | 0.8094 [0.7727, 0.8454] | 60.07% [54.04%, 65.82%] | **0.33%** (2) | **1.05%** |
+| `0.5b` | `lastde_inst` | 0.8870 [0.8641, 0.9102] | **0.8388** [0.7905, 0.8825] | 32.64% [28.02%, 37.47%] | 0.88% | 0.7513 [0.7046, 0.7943] | 2.93% [1.09%, 5.15%] | 3.17% (19) | 4.61% |
+| `0.5b` | `lastde_plus` | 0.8505 [0.8243, 0.8764] | 0.7837 [0.7334, 0.8313] | 50.00% [45.43%, 54.59%] | 0.66% | 0.8178 [0.7816, 0.8532] | 62.64% [56.27%, 68.52%] | 0.50% (3) | 1.29% |
+| `1.5b` | `binoculars` | 0.8464 [0.8191, 0.8720] | 0.8090 [0.7517, 0.8637] | 51.62% [47.03%, 56.37%] | 0.44% | **0.8827** [0.8534, 0.9114] | **72.16%** [66.78%, 77.78%] | 1.33% (8) | 2.39% |
+| `1.5b` | `fast_detect_pair` | 0.8414 [0.8137, 0.8670] | 0.8084 [0.7524, 0.8612] | 42.13% [37.47%, 46.71%] | **0.22%** | 0.8220 [0.7863, 0.8560] | 64.84% [59.02%, 70.55%] | 0.50% (3) | 1.29% |
+| `1.5b` | `fast_detect_base` | 0.8279 [0.7995, 0.8536] | 0.7665 [0.7074, 0.8217] | 42.82% [38.24%, 47.54%] | **0.22%** | 0.8048 [0.7673, 0.8408] | 65.20% [59.35%, 70.79%] | 0.67% (4) | 1.52% |
+| `1.5b` | `fast_detect_inst` | 0.8128 [0.7838, 0.8395] | 0.7395 [0.6788, 0.8011] | 42.13% [37.56%, 46.57%] | **0.22%** | 0.7571 [0.7157, 0.7970] | 60.07% [54.07%, 65.84%] | 0.50% (3) | 1.29% |
+| `1.5b` | `lastde_inst` | **0.8873** [0.8644, 0.9100] | 0.8187 [0.7751, 0.8623] | 32.87% [28.34%, 37.62%] | 0.44% | 0.7345 [0.6872, 0.7800] | 0.37% [0.00%, 1.13%] | 2.17% (13) | 3.42% |
+| `1.5b` | `lastde_plus` | 0.8129 [0.7842, 0.8397] | 0.7402 [0.6794, 0.8015] | 40.51% [35.93%, 45.07%] | **0.22%** | 0.7680 [0.7271, 0.8082] | 60.81% [54.72%, 66.42%] | 0.50% (3) | 1.29% |
 
-- **Cross-model pairs gain on GPT-4 and paraphrases at `1.5b`:** `binoculars` rises from `0.7919` to `0.8090` on GPT-4 and from `0.8726` to `0.8827` on paraphrased text (`68.13%` to `72.16%` AI recall, while AI-paraphrased human flagged falls from `10.18%` to `6.91%`, and `5%`-cal OOD FPR drops from `7.17%` to `3.83%`). `fast_detect_pair` gains similarly on GPT-4 (`0.7881` to `0.8084`) and paraphrases (`0.8126` to `0.8220`).
-- **Overall clean AUROC dips slightly on older models:** `cohere-chat` (`0.9631` to `0.9434`) and `llama-chat` (`0.9038` to `0.8574`) drop for `1.5b` `binoculars`, while `chatgpt`, `gpt4`, and `mpt-chat` rise. White-box `fast_detect_inst` and `lastde_plus` also fall at `1.5b` (`0.8501` to `0.8128` and `0.8505` to `0.8129`), making `0.5b` `fast_detect_inst` (`0.33%` OOD FPR, CP95 `1.05%`) or cross-model `fast_detect_pair` (`0.50%` OOD FPR, CP95 `1.29%`) stronger candidates than `1.5b` `fast_detect_inst`.
-- **Mean-centered `lastde_inst` ranks well overall but collapses in the tail:** it leads clean AUROC at both scales (`0.8870` / `0.8873`), yet drops to `2.93%` / `0.37%` paraphrase AI recall and `3.17%` / `2.17%` pre-2022 OOD FPR (all `19` and `13` false positives sit in `pubmed_biomed`).
+#### Pairwise paired-bootstrap 95% CIs (`results/validity_bootstrap_ci.json`)
 
-*\*Note on Lastde heuristics:* `lastde_inst` and `lastde_plus` in `zeroshot.py` are single-pass approximations inspired by Xu et al. (ICLR 2025). They mean-center token log-likelihoods before phase-space delay embedding, average MDE across scales with `np.mean` (`embed_size=4, epsilon=8, tau_prime=15`) instead of dispersion aggregation, and compute `mean_ll_inst / (1.0 + agg_mde)` and `fast_detect_inst / (1.0 + agg_mde)` without multi-sample conditional token resampling. Because `mean_ll_inst <= 0` while `fast_detect_inst` is signed, higher `agg_mde` shifts `lastde_inst` and negative `fast_detect_inst` upward toward 0 while shrinking positive `fast_detect_inst` downward toward 0. The raw components (`mean_ll_inst`, `fast_detect_inst`, `agg_mde`) are saved in each score cache so alternative combinations can be tested without re-running MPS inference.
+| Comparison | Clean AUROC diff (95% CI) | GPT-4 AUROC diff (95% CI) | Clean TPR @cal 1% diff (95% CI) | Paraphrase AUROC diff (95% CI) | Para AI recall diff (95% CI) |
+|---|---:|---:|---:|---:|---:|
+| `1.5b - 0.5b` (`binoculars`) | -0.0065 [-0.0221, +0.0082] | +0.0171 [-0.0232, +0.0576] | **-0.0463** [-0.0845, -0.0091] | +0.0101 [-0.0103, +0.0305] | +0.0403 [+0.0000, +0.0824] |
+| `1.5b - 0.5b` (`fast_detect_pair`) | -0.0067 [-0.0214, +0.0078] | +0.0203 [-0.0208, +0.0614] | **-0.0694** [-0.1051, -0.0345] | +0.0095 [-0.0126, +0.0318] | +0.0037 [-0.0406, +0.0482] |
+| `1.5b - 0.5b` (`fast_detect_base`) | -0.0021 [-0.0172, +0.0129] | +0.0270 [-0.0153, +0.0707] | +0.0046 [-0.0316, +0.0412] | +0.0084 [-0.0144, +0.0324] | **+0.0476** [+0.0071, +0.0916] |
+| `1.5b - 0.5b` (`fast_detect_inst`) | **-0.0374** [-0.0540, -0.0215] | -0.0435 [-0.0902, +0.0018] | **-0.0602** [-0.0989, -0.0189] | **-0.0523** [-0.0819, -0.0250] | +0.0000 [-0.0512, +0.0478] |
+| `1.5b - 0.5b` (`lastde_inst`) | +0.0003 [-0.0055, +0.0064] | **-0.0201** [-0.0389, -0.0001] | +0.0023 [-0.0258, +0.0280] | **-0.0168** [-0.0288, -0.0052] | **-0.0256** [-0.0458, -0.0075] |
+| `1.5b - 0.5b` (`lastde_plus`) | **-0.0376** [-0.0540, -0.0216] | -0.0435 [-0.0898, +0.0022] | **-0.0949** [-0.1321, -0.0546] | **-0.0498** [-0.0793, -0.0218] | -0.0183 [-0.0684, +0.0331] |
+| `binoculars - fast_detect_pair` (`0.5b`) | **+0.0048** [+0.0012, +0.0086] | +0.0038 [-0.0050, +0.0127] | **+0.0718** [+0.0405, +0.1033] | **+0.0600** [+0.0420, +0.0788] | +0.0366 [+0.0000, +0.0735] |
+| `binoculars - fast_detect_pair` (`1.5b`) | **+0.0050** [+0.0013, +0.0086] | +0.0006 [-0.0072, +0.0077] | **+0.0949** [+0.0647, +0.1261] | **+0.0607** [+0.0431, +0.0788] | **+0.0733** [+0.0372, +0.1119] |
+| `lastde_inst - binoculars` (`0.5b`) | **+0.0340** [+0.0100, +0.0591] | +0.0469 [-0.0233, +0.1176] | **-0.2361** [-0.2929, -0.1734] | **-0.1213** [-0.1652, -0.0826] | **-0.6520** [-0.7044, -0.5921] |
+| `lastde_inst - binoculars` (`1.5b`) | **+0.0408** [+0.0143, +0.0663] | +0.0097 [-0.0629, +0.0804] | **-0.1875** [-0.2506, -0.1224] | **-0.1482** [-0.1967, -0.1029] | **-0.7179** [-0.7729, -0.6618] |
+
+#### Per-domain paraphrase breakdown (`results/validity_bootstrap_ci.json`)
+
+The cached `AD-44` paraphrase test (`n = 548` from `data/raid_sample.jsonl`) is balanced across three domains (`abstracts`: `87` human / `91` AI, `books`: `97` / `91`, `news`: `91` / `91`). By contrast, the newer `data/raid_expanded.jsonl` `paraphrase_test` (`n = 479`, not yet scored in `data/zeroshot_*_scores.parquet`, only `17/479` cached) has a domain confound: human paraphrase rows come only from `abstracts` (`117`) and `reviews` (`88`), while AI rows span all 6 domains. Per `docs/ad16_calibration_spec.md`, once `raid_expanded.jsonl` is scored in `AD-16`, paraphrase AUROC must be reported restricted to `abstracts + reviews` alongside per-domain AI recall rather than as an unadjusted 6-domain pool.
+
+| Scale | Statistic | `abstracts` AUROC (95% CI) | `abstracts` AI recall (95% CI) | `books` AUROC (95% CI) | `books` AI recall (95% CI) | `news` AUROC (95% CI) | `news` AI recall (95% CI) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `0.5b` | `binoculars` | 0.9223 [0.8734, 0.9615] | 82.42% [73.74%, 90.70%] | 0.8736 [0.8223, 0.9192] | 60.44% [50.00%, 70.84%] | 0.8309 [0.7632, 0.8871] | 61.54% [51.14%, 71.74%] |
+| `0.5b` | `fast_detect_pair` | 0.8696 [0.8112, 0.9217] | 69.23% [58.89%, 79.55%] | 0.8082 [0.7438, 0.8647] | 58.24% [47.25%, 69.57%] | 0.7687 [0.6922, 0.8365] | 65.93% [55.55%, 75.56%] |
+| `0.5b` | `fast_detect_inst` | 0.8642 [0.8005, 0.9186] | 59.34% [49.41%, 70.12%] | 0.7955 [0.7293, 0.8565] | 53.85% [43.01%, 65.22%] | 0.7826 [0.7077, 0.8513] | 67.03% [56.81%, 76.92%] |
+| `1.5b` | `binoculars` | 0.9272 [0.8801, 0.9647] | 82.42% [73.63%, 91.01%] | 0.8872 [0.8380, 0.9301] | 70.33% [61.80%, 78.72%] | 0.8349 [0.7657, 0.8954] | 63.74% [53.26%, 74.71%] |
+| `1.5b` | `fast_detect_pair` | 0.8796 [0.8233, 0.9271] | 69.23% [58.71%, 80.24%] | 0.8245 [0.7644, 0.8783] | 60.44% [50.55%, 70.33%] | 0.7623 [0.6900, 0.8298] | 64.84% [54.65%, 74.74%] |
+| `1.5b` | `fast_detect_inst` | 0.8348 [0.7691, 0.8922] | 63.74% [52.81%, 74.47%] | 0.7426 [0.6752, 0.8082] | 51.65% [41.49%, 62.37%] | 0.7000 [0.6242, 0.7752] | 64.84% [54.44%, 74.47%] |
+
+- **`0.5b -> 1.5b` cross-model scaling is mostly within noise:** for `binoculars`, changes on GPT-4 AUROC (`+0.0171 [-0.0232, +0.0576]`), paraphrase AUROC (`+0.0101 [-0.0103, +0.0305]`), paraphrase AI recall (`+0.0403 [+0.0000, +0.0824]`), and clean AUROC (`-0.0065 [-0.0221, +0.0082]`) are all within noise. `1.5b` significantly lowers clean TPR@1% (`-0.0463`), `llama-chat` AUROC (`-0.0464 [-0.0724, -0.0205]`), and AI-paraphrased human flags (`-0.0327 [-0.0655, -0.0036]`), while shifts on `cohere-chat`, `chatgpt`, `mistral-chat`, and `mpt-chat` are within noise. For `fast_detect_pair`, GPT-4 AUROC (`+0.0203`) and paraphrase AUROC (`+0.0095`) are also within noise, while clean TPR@1% drops (`-0.0694`).
+- **White-box `fast_detect_inst` and `lastde_plus` drop significantly at `1.5b`:** clean AUROC (`-0.0374` / `-0.0376`), clean TPR@1% (`-0.0602` / `-0.0949`), and paraphrase AUROC (`-0.0523` / `-0.0498`) all fall outside zero while AI-paraphrased human flags rise (`+0.1018` / `+0.0582`).
+- **`binoculars` beats `fast_detect_pair` reliably:** at both scales, `binoculars` beats `fast_detect_pair` on clean AUROC (`+0.0048` / `+0.0050`), clean TPR@1% (`+0.0718` / `+0.0949`), and paraphrase AUROC (`+0.0600` / `+0.0607`), plus paraphrase AI recall at `1.5b` (`+0.0733`; `0.5b` `+0.0366` touches zero and is within noise). GPT-4 AUROC differences are within noise at both scales.
+- **`lastde_inst` ranks highest on clean AUROC but collapses in the tail:** it beats `binoculars` on clean AUROC at both scales (`+0.0340` / `+0.0408`; GPT-4 AUROC is within noise), yet drops sharply on clean TPR@1% (`-0.2361` / `-0.1875`) and paraphrase AUROC (`-0.1213` / `-0.1482`), with `2.93%` / `0.37%` paraphrase AI recall and `3.17%` / `2.17%` pre-2022 OOD FPR (all `19` and `13` false positives sit in `pubmed_biomed`).
+
+*Note on Lastde heuristics:* `lastde_inst` and `lastde_plus` in `zeroshot.py` are single-pass approximations inspired by Xu et al. (ICLR 2025). They mean-center token log-likelihoods before phase-space delay embedding, average MDE across scales with `np.mean` (`embed_size=4, epsilon=8, tau_prime=15`) instead of dispersion aggregation, and compute `mean_ll_inst / (1.0 + agg_mde)` and `fast_detect_inst / (1.0 + agg_mde)` without multi-sample conditional token resampling. Because `mean_ll_inst <= 0` while `fast_detect_inst` is signed, higher `agg_mde` shifts `lastde_inst` and negative `fast_detect_inst` upward toward 0 while shrinking positive `fast_detect_inst` downward toward 0. The raw components (`mean_ll_inst`, `fast_detect_inst`, `agg_mde`) are saved in each score cache so alternative combinations can be tested without re-running MPS inference.
 
 ### 5. Expanded RAID and v1 human calibration pool (`build_calibration_pool.py`)
 
-`build_calibration_pool.py` assembles two permissive-licensed, hygiene-cleaned, MinHash-deduplicated datasets without modifying legacy `data/raid_sample.jsonl` or `data/pre2022_human.jsonl` (`results/calibration_pool_manifest.json`). Step 0 hygiene preserves `\n\n` paragraph breaks (matching `eval_zeroshot_scaling.py` and keeping RAID `insert_paragraphs` attacks intact). Deduplication uses 128-permutation LSH (`32` bands of `4` rows, 5-word lowercase alphanumeric shingles) with exact Jaccard verification (`>= 0.50`) plus exact normalized SHA-256 and 120-character prefix checks; external human strata (`academic_stem` and `student_l2`) are also checked against the `2,406` legacy RAID reference rows.
+`build_calibration_pool.py` assembles two permissive-licensed, hygiene-cleaned, MinHash-deduplicated datasets without modifying legacy `data/raid_sample.jsonl` or `data/pre2022_human.jsonl` (`results/calibration_pool_manifest.json`). All upstream dataset fetches are pinned to immutable commit revisions (`liamdugan/raid` `865cac74`, `qiaojin/PubMedQA` `9001f285`, `gfissore/arxiv-abstracts-2021` `e4c5fbd4`, `scrosseye/ELLIPSE-Corpus` `710963bb`, plus `Content-Length`/`ETag` checks for `train_none.csv`). Deduplication uses 128-permutation LSH (`32` bands of `4` rows, 5-word lowercase alphanumeric shingles) with exact Jaccard verification (`>= 0.50`) plus exact normalized SHA-256 and 120-character prefix checks; external human strata (`academic_stem` and `student_l2`) are also checked against the `2,406` legacy RAID reference rows.
 
 | Dataset / Stratum | Sources & licenses | `cal` n (CP95 @0 FP) | `locked_ood_test` n (CP95 @0 FP) | Grouping & stratification | Clean hygiene notices |
 |---|---|---:|---:|---|---:|
@@ -97,26 +128,49 @@ Scored all `2,945` unique documents after `hygiene.clean_hygiene()` using `Qwen2
 | `student_l2` | `ELLIPSE-Corpus` train split (CC-BY-4.0, pre-Nov-2022 ELL grades 8 to 12) | 1,000 (0.00299) | 400 (0.00746) | 44 distinct prompts (`33` `cal`, `11` `locked_ood_test`, `0` overlap); `Overall` `1.0` to `5.0` | 0 / 1,400 |
 | `general` | `liamdugan/raid` clean `human` (MIT) | 1,000 (0.00299) | 400 (0.00746) | `200` `cal` + `80` OOD per domain (`books`, `news`, `reddit`, `reviews`, `wiki`) | 0 / 1,400 |
 
+- **AD-16 calibration spec (`docs/ad16_calibration_spec.md`):** Because texts under 150 words abstain (`Insufficient text`), `AD-16` calibrates strictly on the `>= 150`-word calibration documents in three stratum-level Mondrian cells (`academic_stem`: `n = 749`, CP95 @0 FP `0.40%`; `student_l2`: `n = 976`, `0.31%`; `general`: `n = 900`, `0.33%`) with `log(word_count)` as a continuous location-scale covariate and `alpha_short = 0.002` on `150–299` words. On `>= 150`-word locked OOD tests (`307`, `389`, and `360`), all three strata clear `n >= 299` to prove the v1 `<= 1.0%` FPR target at 0 FP (`0.97%`, `0.77%`, `0.83%`).
 - **Expanded RAID (`data/raid_expanded.jsonl`, `3,925` rows, `2,634` unique `source_id`s):** covers all 6 English prose domains (`abstracts`, `books`, `news`, `reddit`, `reviews`, `wiki`; excludes `poetry`, `recipes`, and non-English/code `extra`), 6 chat models plus human, clean text, 10 non-paraphrase attacks, and held-out `paraphrase_test`. Strict `GroupShuffleSplit(groups=source_id)` yields `train = 2,052` (`1,004` human, `1,048` AI), `val_cal = 676` (`321` human, `355` AI), `test = 718` (`325` human, `393` AI), and `paraphrase_test = 479` (`205` human, `274` AI).
-- **Verified zero leakage and dedup drops:** `0` cross-split `source_id` overlaps, `0` internal `calibration_pool` near-duplicates, `0` cross-split near-duplicates, `0` `academic_stem` overlaps against RAID (expanded or legacy), and `0` ELLIPSE prompt overlaps. Filtering removed `552` raw anonymization-placeholder essays, `10` short/empty essays, `26` internal ELLIPSE near-duplicates, `12` internal `general` near-duplicates, `1,819` reserved `general` `source_id` rows from RAID, `141` paraphrase rows overlapping `train`/`val_cal`, `7` RAID rows near-duplicating `general`, and `3` cross-split RAID near-duplicates.
-- **License and coverage notes:** non-commercial corpora (`PELIC`, CC-BY-NC-ND-4.0; `ICNALE`, CC-BY-NC-ND-3.0) stay out of `AD-14` (`PELIC` is reserved strictly for research-only L2 checks in `AD-20`). In `paraphrase_test`, AI paraphrases span all 6 domains while the `205` human paraphrase rows come from `abstracts` and `reviews` (`by_domain_human` / `by_domain_ai` in `results/calibration_pool_manifest.json`), and AI counts are uneven across models (`chatgpt = 10`, `cohere-chat = 16`, `mpt-chat = 19`, `mistral-chat = 65`, `gpt4 = 78`, `llama-chat = 86`), because narrow blocks fell outside the initial HTTP range probe grid.
+- **Verified zero leakage and dedup drops:** `0` cross-split `source_id` overlaps, `0` internal `calibration_pool` near-duplicates, `0` cross-split near-duplicates, `0` `academic_stem` overlaps against RAID (expanded or legacy), and `0` ELLIPSE prompt overlaps.
+- **License and coverage notes:** non-commercial corpora (`PELIC`, CC-BY-NC-ND-4.0; `ICNALE`, CC-BY-NC-ND-3.0) stay out of `AD-14` (`PELIC` is reserved strictly for research-only L2 checks in `AD-20`). In `paraphrase_test`, AI paraphrases span all 6 domains while the `205` human paraphrase rows come from `abstracts` (`117`) and `reviews` (`88`), so future `raid_expanded` paraphrase AUROC must be restricted to `abstracts + reviews` alongside per-domain AI recall.
 - **Hygiene recall check:** `0 / 4,200` false alerts on `calibration_pool.jsonl`; `224` integrity notices across `raid_expanded.jsonl` (`223` `homoglyph` / `zero_width_space` rows plus `1` clean human `wiki` row with `6` anomalous characters).
+
+### 6. Formatting-only shortcut probe on expanded RAID (`eval_validity_audit.py`, `results/formatting_probe.json`)
+
+To measure how far RAID can be separated by surface formatting alone (extending the `AD-30` newline shortcut finding), we trained a 10-feature logistic regression strictly on formatting counts and ratios (`newline_count`, `newline_density`, `double_newline_count`, `curly_quote_density`, `straight_quote_density`, `curly_quote_share`, `double_space_count`, `trailing_whitespace_lines`, `space_before_punct_count`, `non_ascii_ratio`) using `raid_expanded` `train` (`n = 2,052`) and evaluated on `test` (`n = 718`), comparing raw text (`data/v1_sources/`) against default `hygiene.clean_hygiene()` (which preserves `\n\n`) and `hygiene.clean_hygiene(collapse_newlines=True)`.
+
+| Domain (`raid_expanded` test) | Raw text AUROC (95% CI) | After `clean_hygiene()` AUROC (95% CI) | After `collapse_newlines=True` AUROC (95% CI) |
+|---|---:|---:|---:|
+| **Overall (`n = 718`)** | **0.9360** [0.9166, 0.9535] | **0.9034** [0.8767, 0.9282] | **0.5916** [0.5482, 0.6332] |
+| `abstracts` (`n = 125`) | 0.9520 [0.9038, 0.9891] | 0.6128 [0.5137, 0.7069] | 0.4889 [0.4125, 0.5662] |
+| `books` (`n = 132`) | 0.9160 [0.8593, 0.9648] | 0.9121 [0.8529, 0.9638] | 0.6882 [0.5911, 0.7825] |
+| `news` (`n = 122`) | 0.9736 [0.9380, 0.9990] | 0.9894 [0.9709, 1.0000] | 0.6936 [0.5926, 0.7919] |
+| `reddit` (`n = 119`) | 0.8831 [0.8127, 0.9477] | 0.8508 [0.7451, 0.9393] | 0.6393 [0.5120, 0.7487] |
+| `reviews` (`n = 94`) | 0.8665 [0.7892, 0.9322] | 0.8803 [0.8110, 0.9396] | 0.4122 [0.2887, 0.5315] |
+| `wiki` (`n = 126`) | 0.9852 [0.9585, 1.0000] | 0.9867 [0.9605, 1.0000] | 0.6308 [0.5137, 0.7421] |
+
+- **Top standardized weights (`all_train_test`):**
+  - *Raw text:* `double_newline_count` (`+5.8930`), `trailing_whitespace_lines` (`-0.9933`), `newline_count` (`-0.6115`), `non_ascii_ratio` (`+0.5583`).
+  - *Default `clean_hygiene()` (`\n\n` preserved):* `newline_density` (`+2.2120`), `non_ascii_ratio` (`-1.2668`), `newline_count` (`+0.6940`), `double_newline_count` (`+0.6940`).
+  - *`clean_hygiene(collapse_newlines=True)`:* `space_before_punct_count` (`-0.5891`), `non_ascii_ratio` (`-0.4095`), `curly_quote_share` (`-0.2381`).
+- **Takeaway:** Default single-newline unwrapping cuts the `abstracts` shortcut by `-0.3392 [-0.4223, -0.2578]` (`0.9520 -> 0.6128`), yet leaves overall formatting AUROC at `0.9034` (`news` `0.9894`, `wiki` `0.9867`) because RAID human prose carries almost no `\n\n` breaks (`0.058` mean vs `3.725` for AI; `0.0067` vs `3.282` on clean-only `attack == "none"`, where raw `abstracts` hits `1.0000` and overall raw is `0.9252 -> 0.8973 -> 0.5994`). Collapsing `\n\n` drops formatting-only AUROC by `-0.3444 [-0.3877, -0.3032]` to `0.5916` (chance on `abstracts` and `reviews`). Supervised classifiers trained on RAID must therefore normalize with `collapse_newlines=True`.
 
 ## Repository layout
 
 | File | Purpose |
 |---|---|
-| `fetch_raid.py` | Pulls the balanced RAID sample via Hugging Face `datasets-server` into `data/raid_sample.jsonl` |
+| `fetch_raid.py` | Pulls the pinned balanced RAID sample via Hugging Face `datasets-server` into `data/raid_sample.jsonl` |
 | `baseline_ppl.py` | Baseline 1: GPT-2 perplexity, burstiness, and log-rank + logistic regression |
 | `baseline_binoculars.py` | Baseline 2: zero-shot Binoculars (`Qwen2.5-0.5B` base / instruct pair) |
 | `train_roberta.py` | Baseline 3: fine-tuned `distilroberta-base` classifier with paraphrase source-leak guard |
-| `eval_pre2022_human.py` | Pre-2022 human academic OOD false-positive audit and 78-column newline shortcut ablation |
+| `eval_pre2022_human.py` | Pinned pre-2022 human academic OOD false-positive audit and 78-column newline shortcut ablation |
 | `hygiene.py` | Strictly defensive deterministic unicode, bidi, NFKC, homoglyph, and whitespace hygiene module |
 | `eval_hygiene_ablation.py` | Clean-human false-alert check and SilverSpeak-style homoglyph / zero-width ablation harness |
 | `zeroshot.py` | Unified zero-shot scoring (Binoculars, analytic Fast-DetectGPT, and mean-centered Lastde MDE) |
 | `eval_zeroshot_scaling.py` | Leak-free `0.5b` / `1.5b` zero-shot scaling evaluation with atomic checkpoints and Clopper-Pearson bounds |
-| `build_calibration_pool.py` | Expanded 6-domain RAID + `4,200`-doc human calibration pool builder with MinHash LSH dedup and manifest |
-| `tests/` | Unit tests for pre-2022 filtering/metrics, unicode hygiene, zero-shot scoring, and calibration pool (`unittest`) |
+| `build_calibration_pool.py` | Pinned expanded 6-domain RAID + `4,200`-doc human calibration pool builder with MinHash LSH dedup and manifest |
+| `eval_validity_audit.py` | Cached-score paired group bootstrap CIs, per-domain paraphrase audit, and formatting-only shortcut probe |
+| `docs/ad16_calibration_spec.md` | Frozen AD-16 v1 calibration spec (`<= 1%` target, three `>= 150`-word Mondrian cells, length covariate, paraphrase rule) |
+| `tests/` | Unit tests for pre-2022 filtering, unicode hygiene, zero-shot scoring, calibration pool, validity audit, and README/reproducibility checks (`unittest`) |
 | `results/` | Committed JSON outputs from every verified experiment run |
 
 Large caches (`data/`) and trained weights (`models/`) are gitignored and regenerated by the scripts.
@@ -128,7 +182,7 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/). Experiments were run
 ```bash
 uv sync
 
-# Run unit tests
+# Run unit tests (includes README-vs-JSON and pinned-revision checks)
 uv run python -m unittest discover -s tests -v
 
 # Reproduce data + baselines
@@ -137,23 +191,25 @@ uv run python baseline_ppl.py
 uv run python baseline_binoculars.py
 uv run python train_roberta.py
 
-# Reproduce pre-2022 human OOD audit, hygiene ablation, zero-shot scaling, and v1 calibration pool
+# Reproduce pre-2022 human OOD audit, hygiene ablation, zero-shot scaling, calibration pool, and validity audit
 uv run python eval_pre2022_human.py
 uv run python eval_hygiene_ablation.py
 uv run python eval_zeroshot_scaling.py --scales 0.5b 1.5b
 uv run python build_calibration_pool.py
+uv run python eval_validity_audit.py
 ```
 
 Copy `.env.example` to `.env` only when running the upcoming Gemini frontier test-set script (never commit `.env`).
 
 ## Roadmap
 
-1. **v1 (trustworthy FPR, local):** scale zero-shot Binoculars (`Qwen2.5-1.5B`) alongside analytic Fast-DetectGPT and Lastde++ from the same forward passes; build a `>= 1,000`-document human calibration pool per genre stratum with `GroupShuffleSplit(groups=source_id)` and near-duplicate checks; add Mondrian split-conformal p-values, cross-family agreement, length/OOD abstention, and L2 essay checks (ICNALE, PELIC, ASAP).
-2. **v2 (clean supervised training, Colab):** mirror-prompted pre-2022 academic pairs with formatting stripped on both sides; 3-round hard-negative mining; DeBERTa-v3-base vs ModernBERT-base (8k context) vs DistilRoBERTa on non-paraphrase RAID attacks (paraphrase held out); leave-one-model-out and frontier 2025-26 test sets; graded EditLens-style edit-degree head for a four-state output (`AI-generated`, `AI-edited / paraphrased`, `No strong AI signal`, `Inconclusive`).
+1. **v1 (trustworthy FPR, local):** scale zero-shot Binoculars (`Qwen2.5-1.5B`) alongside analytic Fast-DetectGPT and Lastde++ from the same forward passes; build a `>= 1,000`-document human calibration pool per genre stratum with `GroupShuffleSplit(groups=source_id)` and near-duplicate checks; close statistical validity gaps (CIs, formatting probe, pinned revisions, AD-16 spec); add Mondrian split-conformal p-values, cross-family agreement, length/OOD abstention, and L2 essay checks (`ELLIPSE` + eval-only `PELIC`).
+2. **v2 (clean supervised training, Colab):** mirror-prompted pre-2022 academic pairs with formatting stripped (`collapse_newlines=True`) on both sides; 3-round hard-negative mining; DeBERTa-v3-base vs ModernBERT-base (8k context) vs DistilRoBERTa on non-paraphrase RAID attacks (paraphrase held out); leave-one-model-out and frontier 2025-26 test sets; graded EditLens-style edit-degree head for a four-state output (`AI-generated`, `AI-edited / paraphrased`, `No strong AI signal`, `Inconclusive`).
 3. **v3 and web app:** overlapping 3-sentence localization and boundary shift cues for full-length papers, short/mixed document tests, open-model watermark comparison track, and a public web app with clickable signal explanations and zero-storage privacy.
 
 ## Known limitations
 
-- **Minimum length (150 words):** texts shorter than 150 words have high likelihood variance and will trigger automatic abstention (`Insufficient text`) rather than forced binary labels. Longer texts and full papers are fully supported (up to 8,192 tokens in a single pass with ModernBERT-base, plus sliding windows for longer papers).
+- **Minimum length (150 words):** texts shorter than 150 words have high likelihood variance and trigger automatic abstention (`Insufficient text`) rather than forced binary labels. Longer texts and full papers are supported (up to 8,192 tokens in a single pass with ModernBERT-base, plus sliding windows for longer papers).
+- **v1 FPR certification ceiling (`<= 1.0%`):** current locked OOD splits (`307`–`389` active `>= 150`-word docs per stratum) can certify `<= 1.0%` at 0 FP; certifying `<= 0.5%` requires expanding the OOD splits to `>= 598` active docs per stratum in v2.
 - **Adaptive RL paraphrasers:** RL paraphrasers trained directly against multi-detector reward ensembles (for example, StealthRL, 2026) can transfer across held-out families and severely reduce recall. This detector targets unedited outputs and standard paraphrasers, not adaptive RL adversaries.
 - **Watermarks:** watermark detection applies only to open models where the key is known; outputs from commercial chatbots cannot be watermark-verified without the provider's key.
