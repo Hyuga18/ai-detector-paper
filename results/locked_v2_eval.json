@@ -1,0 +1,1694 @@
+{
+  "ticket": "pre-registered locked_v2 evaluation (docs/preregistration_v2.md)",
+  "preregistration_sha256": "eca7c07f9bc2c851e53f0d920ba8a40f3da25f52521e0ed16a3d68a923474277",
+  "locked_v2_sha256": "5e45f1c85f3ac397ee6ff8db2694e99e0f05b5ba9c10d128c8cf2df0e0d0637c",
+  "config": "fisher|lastde_inst+distilroberta_v1_clean|covariate_ols refit on full >=150w cal",
+  "n_cal_full_by_stratum": {
+    "academic_stem": 749,
+    "student_l2": 976,
+    "general": 900
+  },
+  "alpha_ai": 0.0015,
+  "alpha_short": 0.0015,
+  "pass_rule": "per stratum: one-sided CP95 upper of human FPR <= 1.0%; ship only if all strata pass",
+  "ship": true,
+  "by_stratum": {
+    "academic_stem": {
+      "n": 660,
+      "counts": {
+        "AI-generated": 1,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 378,
+        "Inconclusive": 271,
+        "Inconclusive (unfamiliar genre)": 10,
+        "Insufficient text": 0,
+        "Not supported": 0
+      },
+      "abstention_rate": 0.4258,
+      "ood_flagged_count": 10,
+      "human_fpr": {
+        "k": 1,
+        "n": 660,
+        "rate": 0.0015,
+        "cp_95_upper": 0.0072
+      },
+      "human_abstention_rate": 0.4258,
+      "ai_recall_all": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_recall_supported_150plus": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_abstention_rate": null,
+      "cp_bonferroni_3strata_upper": 0.0091,
+      "max_k_passing": 2,
+      "pass": true,
+      "flagged": [
+        {
+          "id": "pubmed_u:10694331",
+          "source": "qiaojin/PubMedQA:pqa_unlabeled",
+          "domain": "pubmed_biomed"
+        }
+      ]
+    },
+    "general": {
+      "n": 650,
+      "counts": {
+        "AI-generated": 1,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 374,
+        "Inconclusive": 240,
+        "Inconclusive (unfamiliar genre)": 35,
+        "Insufficient text": 0,
+        "Not supported": 0
+      },
+      "abstention_rate": 0.4231,
+      "ood_flagged_count": 35,
+      "human_fpr": {
+        "k": 1,
+        "n": 650,
+        "rate": 0.0015,
+        "cp_95_upper": 0.0073
+      },
+      "human_abstention_rate": 0.4231,
+      "ai_recall_all": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_recall_supported_150plus": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_abstention_rate": null,
+      "cp_bonferroni_3strata_upper": 0.0093,
+      "max_k_passing": 2,
+      "pass": true,
+      "flagged": [
+        {
+          "id": "wiki20220301:29538515",
+          "source": "legacy-datasets/wikipedia",
+          "domain": "wiki"
+        }
+      ]
+    },
+    "student_l2": {
+      "n": 547,
+      "counts": {
+        "AI-generated": 0,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 386,
+        "Inconclusive": 154,
+        "Inconclusive (unfamiliar genre)": 7,
+        "Insufficient text": 0,
+        "Not supported": 0
+      },
+      "abstention_rate": 0.2943,
+      "ood_flagged_count": 7,
+      "human_fpr": {
+        "k": 0,
+        "n": 547,
+        "rate": 0.0,
+        "cp_95_upper": 0.0055
+      },
+      "human_abstention_rate": 0.2943,
+      "ai_recall_all": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_recall_supported_150plus": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "cp_95_upper": null
+      },
+      "ai_abstention_rate": null,
+      "cp_bonferroni_3strata_upper": 0.0075,
+      "max_k_passing": 1,
+      "pass": true,
+      "flagged": []
+    }
+  },
+  "pooled": {
+    "n": 1857,
+    "counts": {
+      "AI-generated": 2,
+      "AI-edited / paraphrased": 0,
+      "No strong AI signal": 1138,
+      "Inconclusive": 665,
+      "Inconclusive (unfamiliar genre)": 52,
+      "Insufficient text": 0,
+      "Not supported": 0
+    },
+    "abstention_rate": 0.3861,
+    "ood_flagged_count": 52,
+    "human_fpr": {
+      "k": 2,
+      "n": 1857,
+      "rate": 0.0011,
+      "cp_95_upper": 0.0034
+    },
+    "human_abstention_rate": 0.3861,
+    "ai_recall_all": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "cp_95_upper": null
+    },
+    "ai_recall_supported_150plus": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "cp_95_upper": null
+    },
+    "ai_abstention_rate": null
+  },
+  "slices": {
+    "academic_stem": {
+      "by_source_domain": {
+        "arxiv_cs": {
+          "n": 165,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 86,
+            "Inconclusive": 78,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4788,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 165,
+            "rate": 0.0,
+            "cp_95_upper": 0.018
+          },
+          "human_abstention_rate": 0.4788,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "arxiv_non_cs": {
+          "n": 165,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 108,
+            "Inconclusive": 54,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.3455,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 0,
+            "n": 165,
+            "rate": 0.0,
+            "cp_95_upper": 0.018
+          },
+          "human_abstention_rate": 0.3455,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "pubmed_biomed": {
+          "n": 330,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 184,
+            "Inconclusive": 139,
+            "Inconclusive (unfamiliar genre)": 6,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4394,
+          "ood_flagged_count": 6,
+          "human_fpr": {
+            "k": 1,
+            "n": 330,
+            "rate": 0.003,
+            "cp_95_upper": 0.0143
+          },
+          "human_abstention_rate": 0.4394,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      },
+      "by_length_bin": {
+        "150_299": {
+          "n": 634,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 362,
+            "Inconclusive": 263,
+            "Inconclusive (unfamiliar genre)": 8,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4274,
+          "ood_flagged_count": 8,
+          "human_fpr": {
+            "k": 1,
+            "n": 634,
+            "rate": 0.0016,
+            "cp_95_upper": 0.0075
+          },
+          "human_abstention_rate": 0.4274,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "300_plus": {
+          "n": 26,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 16,
+            "Inconclusive": 8,
+            "Inconclusive (unfamiliar genre)": 2,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.3846,
+          "ood_flagged_count": 2,
+          "human_fpr": {
+            "k": 0,
+            "n": 26,
+            "rate": 0.0,
+            "cp_95_upper": 0.1088
+          },
+          "human_abstention_rate": 0.3846,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      }
+    },
+    "student_l2": {
+      "by_source_domain": {
+        "ellipse_ell": {
+          "n": 547,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 386,
+            "Inconclusive": 154,
+            "Inconclusive (unfamiliar genre)": 7,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.2943,
+          "ood_flagged_count": 7,
+          "human_fpr": {
+            "k": 0,
+            "n": 547,
+            "rate": 0.0,
+            "cp_95_upper": 0.0055
+          },
+          "human_abstention_rate": 0.2943,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      },
+      "by_length_bin": {
+        "150_299": {
+          "n": 141,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 108,
+            "Inconclusive": 30,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.234,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 0,
+            "n": 141,
+            "rate": 0.0,
+            "cp_95_upper": 0.021
+          },
+          "human_abstention_rate": 0.234,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "300_plus": {
+          "n": 406,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 278,
+            "Inconclusive": 124,
+            "Inconclusive (unfamiliar genre)": 4,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.3153,
+          "ood_flagged_count": 4,
+          "human_fpr": {
+            "k": 0,
+            "n": 406,
+            "rate": 0.0,
+            "cp_95_upper": 0.0074
+          },
+          "human_abstention_rate": 0.3153,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      },
+      "by_proficiency_band": {
+        "high (>= 4.0)": {
+          "n": 83,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 29,
+            "Inconclusive": 54,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.6506,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 83,
+            "rate": 0.0,
+            "cp_95_upper": 0.0354
+          },
+          "human_abstention_rate": 0.6506,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "low (<= 2.5)": {
+          "n": 164,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 146,
+            "Inconclusive": 15,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.1098,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 0,
+            "n": 164,
+            "rate": 0.0,
+            "cp_95_upper": 0.0181
+          },
+          "human_abstention_rate": 0.1098,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "mid (3.0-3.5)": {
+          "n": 300,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 211,
+            "Inconclusive": 85,
+            "Inconclusive (unfamiliar genre)": 4,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.2967,
+          "ood_flagged_count": 4,
+          "human_fpr": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          },
+          "human_abstention_rate": 0.2967,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      }
+    },
+    "general": {
+      "by_source_domain": {
+        "books": {
+          "n": 130,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 94,
+            "Inconclusive": 5,
+            "Inconclusive (unfamiliar genre)": 31,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.2769,
+          "ood_flagged_count": 31,
+          "human_fpr": {
+            "k": 0,
+            "n": 130,
+            "rate": 0.0,
+            "cp_95_upper": 0.0228
+          },
+          "human_abstention_rate": 0.2769,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "news": {
+          "n": 130,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 25,
+            "Inconclusive": 105,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8077,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 130,
+            "rate": 0.0,
+            "cp_95_upper": 0.0228
+          },
+          "human_abstention_rate": 0.8077,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "reddit": {
+          "n": 130,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 85,
+            "Inconclusive": 45,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.3462,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 130,
+            "rate": 0.0,
+            "cp_95_upper": 0.0228
+          },
+          "human_abstention_rate": 0.3462,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "reviews": {
+          "n": 130,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 120,
+            "Inconclusive": 9,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.0769,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 130,
+            "rate": 0.0,
+            "cp_95_upper": 0.0228
+          },
+          "human_abstention_rate": 0.0769,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "wiki": {
+          "n": 130,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 50,
+            "Inconclusive": 76,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.6077,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 1,
+            "n": 130,
+            "rate": 0.0077,
+            "cp_95_upper": 0.036
+          },
+          "human_abstention_rate": 0.6077,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      },
+      "by_length_bin": {
+        "150_299": {
+          "n": 444,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 300,
+            "Inconclusive": 122,
+            "Inconclusive (unfamiliar genre)": 21,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.3221,
+          "ood_flagged_count": 21,
+          "human_fpr": {
+            "k": 1,
+            "n": 444,
+            "rate": 0.0023,
+            "cp_95_upper": 0.0106
+          },
+          "human_abstention_rate": 0.3221,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        },
+        "300_plus": {
+          "n": 206,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 74,
+            "Inconclusive": 118,
+            "Inconclusive (unfamiliar genre)": 14,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.6408,
+          "ood_flagged_count": 14,
+          "human_fpr": {
+            "k": 0,
+            "n": 206,
+            "rate": 0.0,
+            "cp_95_upper": 0.0144
+          },
+          "human_abstention_rate": 0.6408,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "ai_abstention_rate": null
+        }
+      }
+    }
+  },
+  "wrong_genre_human": {
+    "academic_stem": {
+      "academic_stem": {
+        "n": 660,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 378,
+          "Inconclusive": 271,
+          "Inconclusive (unfamiliar genre)": 10,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.4258,
+        "ood_flagged_count": 10,
+        "human_fpr": {
+          "k": 1,
+          "n": 660,
+          "rate": 0.0015,
+          "cp_95_upper": 0.0072
+        },
+        "human_abstention_rate": 0.4258,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "student_l2": {
+        "n": 660,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 42,
+          "Inconclusive": 71,
+          "Inconclusive (unfamiliar genre)": 547,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.9364,
+        "ood_flagged_count": 547,
+        "human_fpr": {
+          "k": 0,
+          "n": 660,
+          "rate": 0.0,
+          "cp_95_upper": 0.0045
+        },
+        "human_abstention_rate": 0.9364,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "general": {
+        "n": 660,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 245,
+          "Inconclusive": 283,
+          "Inconclusive (unfamiliar genre)": 132,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.6288,
+        "ood_flagged_count": 132,
+        "human_fpr": {
+          "k": 0,
+          "n": 660,
+          "rate": 0.0,
+          "cp_95_upper": 0.0045
+        },
+        "human_abstention_rate": 0.6288,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      }
+    },
+    "student_l2": {
+      "academic_stem": {
+        "n": 547,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 0,
+          "Inconclusive": 0,
+          "Inconclusive (unfamiliar genre)": 547,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 1.0,
+        "ood_flagged_count": 547,
+        "human_fpr": {
+          "k": 0,
+          "n": 547,
+          "rate": 0.0,
+          "cp_95_upper": 0.0055
+        },
+        "human_abstention_rate": 1.0,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "student_l2": {
+        "n": 547,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 386,
+          "Inconclusive": 154,
+          "Inconclusive (unfamiliar genre)": 7,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.2943,
+        "ood_flagged_count": 7,
+        "human_fpr": {
+          "k": 0,
+          "n": 547,
+          "rate": 0.0,
+          "cp_95_upper": 0.0055
+        },
+        "human_abstention_rate": 0.2943,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "general": {
+        "n": 547,
+        "counts": {
+          "AI-generated": 4,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 219,
+          "Inconclusive": 102,
+          "Inconclusive (unfamiliar genre)": 222,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.5923,
+        "ood_flagged_count": 222,
+        "human_fpr": {
+          "k": 4,
+          "n": 547,
+          "rate": 0.0073,
+          "cp_95_upper": 0.0167
+        },
+        "human_abstention_rate": 0.5923,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      }
+    },
+    "general": {
+      "academic_stem": {
+        "n": 650,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 21,
+          "Inconclusive": 18,
+          "Inconclusive (unfamiliar genre)": 611,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.9677,
+        "ood_flagged_count": 611,
+        "human_fpr": {
+          "k": 0,
+          "n": 650,
+          "rate": 0.0,
+          "cp_95_upper": 0.0046
+        },
+        "human_abstention_rate": 0.9677,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "student_l2": {
+        "n": 650,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 187,
+          "Inconclusive": 145,
+          "Inconclusive (unfamiliar genre)": 318,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.7123,
+        "ood_flagged_count": 318,
+        "human_fpr": {
+          "k": 0,
+          "n": 650,
+          "rate": 0.0,
+          "cp_95_upper": 0.0046
+        },
+        "human_abstention_rate": 0.7123,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      },
+      "general": {
+        "n": 650,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 374,
+          "Inconclusive": 240,
+          "Inconclusive (unfamiliar genre)": 35,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.4231,
+        "ood_flagged_count": 35,
+        "human_fpr": {
+          "k": 1,
+          "n": 650,
+          "rate": 0.0015,
+          "cp_95_upper": 0.0073
+        },
+        "human_abstention_rate": 0.4231,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": null
+      }
+    }
+  },
+  "context_ai_recall": {
+    "raid_test_clean": {
+      "n": 536,
+      "counts": {
+        "AI-generated": 130,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 177,
+        "Inconclusive": 112,
+        "Inconclusive (unfamiliar genre)": 4,
+        "Insufficient text": 105,
+        "Not supported": 8
+      },
+      "abstention_rate": 0.4272,
+      "ood_flagged_count": 4,
+      "human_fpr": {
+        "k": 2,
+        "n": 298,
+        "rate": 0.0067,
+        "cp_95_upper": 0.021
+      },
+      "human_abstention_rate": 0.4027,
+      "ai_recall_all": {
+        "k": 128,
+        "n": 238,
+        "rate": 0.5378,
+        "cp_95_upper": 0.5925
+      },
+      "ai_recall_supported_150plus": {
+        "k": 128,
+        "n": 172,
+        "rate": 0.7442,
+        "cp_95_upper": 0.7983
+      },
+      "ai_abstention_rate": 0.458,
+      "bootstrap_95_ci": {
+        "human_fpr": {
+          "estimate": 0.0067,
+          "ci_low": 0.0,
+          "ci_high": 0.0168,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 298
+        },
+        "ai_recall_all": {
+          "estimate": 0.5378,
+          "ci_low": 0.4606,
+          "ci_high": 0.6085,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 118
+        },
+        "ai_recall_supported_150plus": {
+          "estimate": 0.7442,
+          "ci_low": 0.6746,
+          "ci_high": 0.8046,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 99
+        }
+      }
+    },
+    "raid_test_non_paraphrase_attacks": {
+      "n": 182,
+      "counts": {
+        "AI-generated": 78,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 20,
+        "Inconclusive": 42,
+        "Inconclusive (unfamiliar genre)": 3,
+        "Insufficient text": 36,
+        "Not supported": 3
+      },
+      "abstention_rate": 0.4615,
+      "ood_flagged_count": 3,
+      "human_fpr": {
+        "k": 0,
+        "n": 27,
+        "rate": 0.0,
+        "cp_95_upper": 0.105
+      },
+      "human_abstention_rate": 0.2593,
+      "ai_recall_all": {
+        "k": 78,
+        "n": 155,
+        "rate": 0.5032,
+        "cp_95_upper": 0.572
+      },
+      "ai_recall_supported_150plus": {
+        "k": 78,
+        "n": 117,
+        "rate": 0.6667,
+        "cp_95_upper": 0.7388
+      },
+      "ai_abstention_rate": 0.4968
+    },
+    "raid_paraphrase_test": {
+      "domain_matched_abstracts_reviews": {
+        "n": 307,
+        "counts": {
+          "AI-generated": 16,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 107,
+          "Inconclusive": 106,
+          "Inconclusive (unfamiliar genre)": 1,
+          "Insufficient text": 77,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.5993,
+        "ood_flagged_count": 1,
+        "human_fpr": {
+          "k": 0,
+          "n": 205,
+          "rate": 0.0,
+          "cp_95_upper": 0.0145
+        },
+        "human_abstention_rate": 0.5024,
+        "ai_recall_all": {
+          "k": 16,
+          "n": 102,
+          "rate": 0.1569,
+          "cp_95_upper": 0.2284
+        },
+        "ai_recall_supported_150plus": {
+          "k": 16,
+          "n": 53,
+          "rate": 0.3019,
+          "cp_95_upper": 0.4217
+        },
+        "ai_abstention_rate": 0.7941,
+        "bootstrap_95_ci": {
+          "human_fpr": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 205
+          },
+          "ai_recall_all": {
+            "estimate": 0.1569,
+            "ci_low": 0.0762,
+            "ci_high": 0.2427,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 54
+          },
+          "ai_recall_supported_150plus": {
+            "estimate": 0.3019,
+            "ci_low": 0.1667,
+            "ci_high": 0.4465,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 30
+          }
+        }
+      },
+      "ai_only_all_domains": {
+        "n": 274,
+        "counts": {
+          "AI-generated": 69,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 8,
+          "Inconclusive": 122,
+          "Inconclusive (unfamiliar genre)": 5,
+          "Insufficient text": 69,
+          "Not supported": 1
+        },
+        "abstention_rate": 0.719,
+        "ood_flagged_count": 5,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 69,
+          "n": 274,
+          "rate": 0.2518,
+          "cp_95_upper": 0.2987
+        },
+        "ai_recall_supported_150plus": {
+          "k": 69,
+          "n": 204,
+          "rate": 0.3382,
+          "cp_95_upper": 0.3967
+        },
+        "ai_abstention_rate": 0.719,
+        "bootstrap_95_ci": {
+          "human_fpr": null,
+          "ai_recall_all": {
+            "estimate": 0.2518,
+            "ci_low": 0.1919,
+            "ci_high": 0.3066,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 142
+          },
+          "ai_recall_supported_150plus": {
+            "estimate": 0.3382,
+            "ci_low": 0.2687,
+            "ci_high": 0.4089,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 115
+          }
+        }
+      },
+      "per_domain": {
+        "abstracts": {
+          "n": 181,
+          "counts": {
+            "AI-generated": 8,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 46,
+            "Inconclusive": 68,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 58,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.7017,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 117,
+            "rate": 0.0,
+            "cp_95_upper": 0.0253
+          },
+          "human_abstention_rate": 0.6068,
+          "ai_recall_all": {
+            "k": 8,
+            "n": 64,
+            "rate": 0.125,
+            "cp_95_upper": 0.2143
+          },
+          "ai_recall_supported_150plus": {
+            "k": 8,
+            "n": 21,
+            "rate": 0.381,
+            "cp_95_upper": 0.5828
+          },
+          "ai_abstention_rate": 0.875
+        },
+        "books": {
+          "n": 31,
+          "counts": {
+            "AI-generated": 3,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 2,
+            "Inconclusive": 24,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 1,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8387,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 3,
+            "n": 31,
+            "rate": 0.0968,
+            "cp_95_upper": 0.2315
+          },
+          "ai_recall_supported_150plus": {
+            "k": 3,
+            "n": 30,
+            "rate": 0.1,
+            "cp_95_upper": 0.2386
+          },
+          "ai_abstention_rate": 0.8387
+        },
+        "news": {
+          "n": 24,
+          "counts": {
+            "AI-generated": 11,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 12,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 1,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.5417,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583,
+            "cp_95_upper": 0.6424
+          },
+          "ai_recall_supported_150plus": {
+            "k": 11,
+            "n": 23,
+            "rate": 0.4783,
+            "cp_95_upper": 0.6649
+          },
+          "ai_abstention_rate": 0.5417
+        },
+        "reddit": {
+          "n": 60,
+          "counts": {
+            "AI-generated": 8,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 1,
+            "Inconclusive": 35,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 13,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.85,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 8,
+            "n": 60,
+            "rate": 0.1333,
+            "cp_95_upper": 0.2277
+          },
+          "ai_recall_supported_150plus": {
+            "k": 8,
+            "n": 47,
+            "rate": 0.1702,
+            "cp_95_upper": 0.2862
+          },
+          "ai_abstention_rate": 0.85
+        },
+        "reviews": {
+          "n": 126,
+          "counts": {
+            "AI-generated": 8,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 61,
+            "Inconclusive": 38,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 19,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4524,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 88,
+            "rate": 0.0,
+            "cp_95_upper": 0.0335
+          },
+          "human_abstention_rate": 0.3636,
+          "ai_recall_all": {
+            "k": 8,
+            "n": 38,
+            "rate": 0.2105,
+            "cp_95_upper": 0.3479
+          },
+          "ai_recall_supported_150plus": {
+            "k": 8,
+            "n": 32,
+            "rate": 0.25,
+            "cp_95_upper": 0.4061
+          },
+          "ai_abstention_rate": 0.6579
+        },
+        "wiki": {
+          "n": 57,
+          "counts": {
+            "AI-generated": 31,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 19,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 0.4561,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 31,
+            "n": 57,
+            "rate": 0.5439,
+            "cp_95_upper": 0.6573
+          },
+          "ai_recall_supported_150plus": {
+            "k": 31,
+            "n": 51,
+            "rate": 0.6078,
+            "cp_95_upper": 0.7228
+          },
+          "ai_abstention_rate": 0.4561
+        }
+      }
+    },
+    "gemini": {
+      "by_cell": {
+        "academic_abstract": {
+          "n": 50,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 40,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 0.94,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 50,
+            "rate": 0.0,
+            "cp_95_upper": 0.0582
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 44,
+            "rate": 0.0,
+            "cp_95_upper": 0.0658
+          },
+          "ai_abstention_rate": 0.94
+        },
+        "ellipse_ell_style": {
+          "n": 50,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 46,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.92,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 1,
+            "n": 50,
+            "rate": 0.02,
+            "cp_95_upper": 0.0914
+          },
+          "ai_recall_supported_150plus": {
+            "k": 1,
+            "n": 50,
+            "rate": 0.02,
+            "cp_95_upper": 0.0914
+          },
+          "ai_abstention_rate": 0.92
+        },
+        "ellipse_plain": {
+          "n": 49,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 49,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 1.0,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 49,
+            "rate": 0.0,
+            "cp_95_upper": 0.0593
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 49,
+            "rate": 0.0,
+            "cp_95_upper": 0.0593
+          },
+          "ai_abstention_rate": 1.0
+        },
+        "ellipse_polished_human": {
+          "n": 49,
+          "counts": {
+            "AI-generated": 2,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 47,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.9592,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 2,
+            "n": 49,
+            "rate": 0.0408,
+            "cp_95_upper": 0.123
+          },
+          "ai_recall_supported_150plus": {
+            "k": 2,
+            "n": 49,
+            "rate": 0.0408,
+            "cp_95_upper": 0.123
+          },
+          "ai_abstention_rate": 0.9592
+        }
+      },
+      "ai_polished_human_flag_rate": {
+        "k": 2,
+        "n": 49,
+        "rate": 0.0408,
+        "cp_95_upper": 0.123
+      },
+      "source_humans_unpolished_flag_rate": {
+        "k": 0,
+        "n": 49,
+        "rate": 0.0,
+        "cp_95_upper": 0.0593
+      }
+    }
+  }
+}

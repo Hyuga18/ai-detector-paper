@@ -28,6 +28,7 @@ import http.client
 import io
 import json
 import math
+from pathlib import Path
 import random
 import re
 import time
@@ -1275,9 +1276,11 @@ def fetch_raid_sources(
     return collected
 
 
-def fetch_pubmed_candidates(target: int = 800, *, seed: int = SEED, force: bool = False) -> list[dict]:
+def fetch_pubmed_candidates(
+    target: int = 800, *, seed: int = SEED, force: bool = False, cache_dir: Path = SOURCES_DIR
+) -> list[dict]:
     """Fetch pre-2019 PubMedQA pqa_unlabeled biomedical abstracts (MIT)."""
-    cache = SOURCES_DIR / "pubmed_unlabeled_candidates.jsonl"
+    cache = cache_dir / "pubmed_unlabeled_candidates.jsonl"
     if cache.exists() and not force:
         rows = [json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line.strip()]
         if len(rows) >= target:
@@ -1340,13 +1343,15 @@ def fetch_pubmed_candidates(target: int = 800, *, seed: int = SEED, force: bool 
     return rows
 
 
-def _fetch_rows_polite(dataset: str, config: str, split: str, offset: int, length: int) -> dict:
+def _fetch_rows_polite(
+    dataset: str, config: str, split: str, offset: int, length: int, *, revision: str | None = None
+) -> dict:
     """Call HF datasets-server /rows with pacing and longer backoff on HTTP 429."""
     backoffs = (5, 12, 25, 45)
     for attempt in range(len(backoffs) + 1):
         time.sleep(0.55)
         try:
-            return _fetch_rows(dataset, config, split, offset, length)
+            return _fetch_rows(dataset, config, split, offset, length, revision=revision)
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and attempt < len(backoffs):
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
@@ -1359,9 +1364,11 @@ def _fetch_rows_polite(dataset: str, config: str, split: str, offset: int, lengt
     raise RuntimeError(f"unreachable polite fetch: {dataset}@{offset}")
 
 
-def fetch_arxiv_candidates(per_year_per_domain: int = 85, *, seed: int = SEED, force: bool = False) -> list[dict]:
+def fetch_arxiv_candidates(
+    per_year_per_domain: int = 85, *, seed: int = SEED, force: bool = False, cache_dir: Path = SOURCES_DIR
+) -> list[dict]:
     """Fetch 2017-2021 arXiv abstracts (CC0) stratified evenly by year and CS vs non-CS."""
-    cache = SOURCES_DIR / "arxiv_2017_2021_candidates.jsonl"
+    cache = cache_dir / "arxiv_2017_2021_candidates.jsonl"
     needed_total = per_year_per_domain * 2 * len(ARXIV_YEARS)
     if cache.exists() and not force:
         rows = [json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -1374,7 +1381,7 @@ def fetch_arxiv_candidates(per_year_per_domain: int = 85, *, seed: int = SEED, f
     seen_ids: set[str] = set()
 
     for year in ARXIV_YEARS:
-        yr_cache = SOURCES_DIR / f"arxiv_{year}.jsonl"
+        yr_cache = cache_dir / f"arxiv_{year}.jsonl"
         if yr_cache.exists() and not force:
             yr_rows = [json.loads(line) for line in yr_cache.read_text(encoding="utf-8").splitlines() if line.strip()]
             if len(yr_rows) >= per_year_per_domain * 2:

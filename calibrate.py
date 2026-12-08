@@ -22,6 +22,7 @@ from typing import Literal, Sequence
 import numpy as np
 from scipy.optimize import minimize_scalar
 from scipy.special import expit
+from scipy.stats import theilslopes
 from sklearn.covariance import LedoitWolf
 from sklearn.model_selection import GroupKFold, KFold
 
@@ -307,7 +308,15 @@ class LengthCovariateStandardizer:
         cls,
         scores: Sequence[float] | np.ndarray,
         word_counts: Sequence[int] | np.ndarray,
+        *,
+        robust: bool = False,
     ) -> "LengthCovariateStandardizer":
+        """OLS location + log-abs-residual scale (v1), or robust=True: Theil-Sen location + constant MAD scale.
+
+        The robust fit exists because a tight human bulk with a heavy upper tail (distilroberta logits) makes
+        the OLS log-abs scale model shrink sigma with length, turning one long human outlier into a residual
+        no short AI text can exceed at k = 0.
+        """
         s = np.asarray(scores, dtype=np.float64)
         wc = np.asarray(word_counts, dtype=np.float64)
         if s.ndim != 1 or wc.ndim != 1 or len(s) == 0 or len(s) != len(wc):
@@ -323,6 +332,15 @@ class LengthCovariateStandardizer:
         u_mean = float(u.mean())
         u_centered = u - u_mean
         u_var = float(np.mean(u_centered * u_centered))
+
+        if robust:
+            if u_var < 1e-12:
+                a1, a0 = 0.0, float(np.median(s))
+            else:
+                a1, a0, _, _ = (float(v) for v in theilslopes(s, u))
+            mad = 1.4826 * float(np.median(np.abs(s - (a0 + a1 * u))))
+            scale = max(mad, 0.10 * max(float(np.std(s)), 1e-6), 1e-6)
+            return cls(a0=a0, a1=a1, b0=math.log(scale), b1=0.0, sigma_floor=scale, u_min=u_min, u_max=u_max)
 
         s_mean = float(s.mean())
         if u_var < 1e-12:
@@ -471,6 +489,7 @@ class MondrianConformalCalibrator:
         word_counts: Sequence[int] | np.ndarray,
         *,
         min_words: int = MIN_WORDS_SUPPORTED,
+        robust: bool = False,
     ) -> "MondrianConformalCalibrator":
         arr = np.asarray(scores, dtype=np.float64)
         wc = np.asarray(word_counts, dtype=np.int64)
@@ -489,7 +508,7 @@ class MondrianConformalCalibrator:
                 "filter calibration pool to >= 150 words per AD-16 spec"
             )
 
-        global_std = LengthCovariateStandardizer.fit(arr, wc)
+        global_std = LengthCovariateStandardizer.fit(arr, wc, robust=robust)
         global_cov = global_std.transform(arr, wc)
 
         by_stratum_idx: dict[str, list[int]] = {}
@@ -503,7 +522,7 @@ class MondrianConformalCalibrator:
             idx_arr = np.asarray(idxs, dtype=np.int64)
             st_scores = arr[idx_arr]
             st_wc = wc[idx_arr]
-            std = LengthCovariateStandardizer.fit(st_scores, st_wc)
+            std = LengthCovariateStandardizer.fit(st_scores, st_wc, robust=robust)
             stratum_raw[st] = st_scores
             stratum_cov[st] = std.transform(st_scores, st_wc)
             stratum_std[st] = std
@@ -521,11 +540,14 @@ class MondrianConformalCalibrator:
         self,
         score: float,
         *,
-        stratum: str | None = None,
+        stratum: str | None,
         word_count: int | None = None,
         mode: ConformalMode = "stratum_covariate",
     ) -> ConformalPValue:
-        """Compute exact split-conformal p = (1 + #{cal >= r}) / (n + 1)."""
+        """Compute exact split-conformal p = (1 + #{cal >= r}) / (n + 1).
+
+        `stratum` is the genre the user picked (no router, no default); global modes ignore it.
+        """
         val = float(score)
         if not math.isfinite(val):
             raise ValueError(f"score must be finite, got {score!r}")
@@ -590,6 +612,43 @@ class MondrianConformalCalibrator:
                 k: LengthCovariateStandardizer.from_dict(v) for k, v in data["stratum_standardizers"].items()
             },
         )
+
+
+def _ge_counts(values: np.ndarray, queries: np.ndarray) -> np.ndarray:
+    """#{v in values : v >= q} for each query q."""
+    srt = np.sort(values)
+    return len(srt) - np.searchsorted(srt, queries, side="left")
+
+
+class FisherCombinedConformal:
+    """One conformal p-value for both families: rank the Fisher statistic -2(log p_Z + log p_T).
+
+    Full-conformal, so it is exact given a fixed standardizer: per-family ranks are recomputed in the bag cal U {x} for every
+    query, the Fisher product is formed for every bag member, and p = #{bag: product <= x's} / (n + 1).
+    Inputs are each family's per-stratum calibration nonconformity scores (raw or length-standardized),
+    paired by document. Ordering by the product p_Z * p_T equals ordering by the Fisher statistic.
+    """
+
+    def __init__(self, pairs_by_stratum: dict[str, tuple[np.ndarray, np.ndarray]]) -> None:
+        self.cal: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+        for st, (rz, rt) in pairs_by_stratum.items():
+            rz = np.asarray(rz, dtype=np.float64)
+            rt = np.asarray(rt, dtype=np.float64)
+            if rz.ndim != 1 or len(rz) == 0 or rz.shape != rt.shape:
+                raise ValueError(f"stratum {st!r} needs paired non-empty 1D score arrays")
+            self.cal[st] = (rz, rt, _ge_counts(rz, rz), _ge_counts(rt, rt))
+
+    def p_value(self, r_z: float, r_t: float, *, stratum: str) -> float:
+        if stratum not in self.cal:
+            raise ValueError(f"unknown stratum {stratum!r}; available={sorted(self.cal)}")
+        rz, rt, gz, gt = self.cal[stratum]
+        n = len(rz)
+        # Counts of bag members >= each value (self included); the query adds 1 where it is >= a cal value.
+        cz = gz + (r_z >= rz)
+        ct = gt + (r_t >= rt)
+        qz = 1 + int((rz >= r_z).sum())
+        qt = 1 + int((rt >= r_t).sum())
+        return float((1 + int((cz * ct <= qz * qt).sum())) / (n + 1))
 
 
 # ---------------------------------------------------------------------------
@@ -819,6 +878,7 @@ class VerdictResult:
     ood_threshold: float | None
     integrity_notice: bool
     integrity_message: str | None
+    p_comb: float | None = None
 
 
 def _validate_p_value(name: str, val: float | None) -> float:
@@ -833,13 +893,18 @@ def decide_verdict(
     p_z: float | None,
     p_t: float | None,
     p_e: float | None = None,
+    p_comb: float | None = None,
     ood_flagged: bool = False,
     ood_distance: float | None = None,
     ood_threshold: float | None = None,
     hygiene_report: hygiene.HygieneReport | None = None,
     config: DecisionConfig = DecisionConfig(),
 ) -> VerdictResult:
-    """Apply pre-scoring gates and four-output cross-family conformal decision rules."""
+    """Apply pre-scoring gates and four-output cross-family conformal decision rules.
+
+    With `p_comb` (Fisher-combined p-value) only `AI-generated` uses it (`p_comb <= alpha` for the length bin);
+    `No strong AI signal` and edit support still use each family's own p-value.
+    """
     report = hygiene.clean_hygiene(text) if hygiene_report is None else hygiene_report
     cleaned = report.cleaned_text
     wc = count_words(cleaned)
@@ -898,17 +963,23 @@ def decide_verdict(
     pz = _validate_p_value("p_z", p_z)
     pt = _validate_p_value("p_t", p_t)
     pe = None if p_e is None else _validate_p_value("p_e", p_e)
+    pc = None if p_comb is None else _validate_p_value("p_comb", p_comb)
+
+    def ai_flag(alpha: float) -> bool:
+        return pc <= alpha if pc is not None else (pz <= alpha and pt <= alpha)
 
     if wc < config.long_text_words:
-        if pz <= config.alpha_short and pt <= config.alpha_short:
-            verdict, reason = VERDICT_AI_GENERATED, "cross_family_short_agreement"
+        if ai_flag(config.alpha_short):
+            verdict = VERDICT_AI_GENERATED
+            reason = "fisher_combined_short" if pc is not None else "cross_family_short_agreement"
         elif pz > config.alpha_no_signal and pt > config.alpha_no_signal:
             verdict, reason = VERDICT_NO_STRONG_SIGNAL, "both_above_no_signal"
         else:
             verdict, reason = VERDICT_INCONCLUSIVE, "short_text_abstention"
     else:
-        if pz <= config.alpha_ai and pt <= config.alpha_ai:
-            verdict, reason = VERDICT_AI_GENERATED, "cross_family_agreement"
+        if ai_flag(config.alpha_ai):
+            verdict = VERDICT_AI_GENERATED
+            reason = "fisher_combined" if pc is not None else "cross_family_agreement"
         elif pe is not None and pe <= config.alpha_edit and (
             pz <= config.alpha_edit_support or pt <= config.alpha_edit_support
         ):
@@ -931,4 +1002,5 @@ def decide_verdict(
         ood_threshold=ood_threshold,
         integrity_notice=report.integrity_notice,
         integrity_message=report.integrity_message,
+        p_comb=pc,
     )

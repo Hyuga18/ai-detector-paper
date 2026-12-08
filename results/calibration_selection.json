@@ -1,0 +1,5298 @@
+{
+  "ticket": "AD-16 selection protocol",
+  "spec_path": "docs/ad16_calibration_spec.md#selection-protocol",
+  "seed": 13,
+  "zero_shot_scale": "0.5b",
+  "select_fraction": 0.3333333333333333,
+  "selection_gate": "0 false positives in every select stratum and on val_cal humans (>=150w), mirroring the locked ship gate (only k = 0 gives CP95 <= 1% at the locked n); objective = val_cal AI recall (>=150w, all val_cal attacks); ties keep candidate order. Revision note: a first select-only run used a looser gate (per-stratum FPR <= 1%, pooled CP95 <= 1%) that admitted 1-2 select FPs; it was tightened before any locked-split result was inspected",
+  "ood_gate": "pretrained_partial_drop5 (spec-fixed, fit on cal_fit; alternatives reported on select only)",
+  "splits": {
+    "cal_fit_by_stratum": {
+      "academic_stem": 499,
+      "student_l2": 642,
+      "general": 600
+    },
+    "select_by_stratum": {
+      "academic_stem": 250,
+      "student_l2": 334,
+      "general": 300
+    },
+    "val_cal_150plus_n": 547,
+    "locked_ood_test_150plus_by_stratum": {
+      "academic_stem": 307,
+      "student_l2": 389,
+      "general": 360
+    }
+  },
+  "cal_fit_k0_reachability": {
+    "academic_stem": {
+      "n_cal_fit": 499,
+      "n_select": 250,
+      "min_p_value": 0.002,
+      "alpha_short_reachable_at_k0": true,
+      "alpha_ai_reachable_at_k0": true
+    },
+    "student_l2": {
+      "n_cal_fit": 642,
+      "n_select": 334,
+      "min_p_value": 0.001555,
+      "alpha_short_reachable_at_k0": true,
+      "alpha_ai_reachable_at_k0": true
+    },
+    "general": {
+      "n_cal_fit": 600,
+      "n_select": 300,
+      "min_p_value": 0.001664,
+      "alpha_short_reachable_at_k0": true,
+      "alpha_ai_reachable_at_k0": true
+    }
+  },
+  "selection": {
+    "candidates": [
+      {
+        "label": "and|binoculars|covariate_ols",
+        "combo": "and",
+        "family": "binoculars",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 58,
+          "n": 265,
+          "rate": 0.2189,
+          "cp_95_upper": 0.2648
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|binoculars|covariate_robust",
+        "combo": "and",
+        "family": "binoculars",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 74,
+          "n": 265,
+          "rate": 0.2792,
+          "cp_95_upper": 0.3282
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|binoculars|zs_covariate_ols",
+        "combo": "and",
+        "family": "binoculars",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 87,
+          "n": 265,
+          "rate": 0.3283,
+          "cp_95_upper": 0.3789
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|binoculars|zs_covariate_robust",
+        "combo": "and",
+        "family": "binoculars",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 74,
+          "n": 265,
+          "rate": 0.2792,
+          "cp_95_upper": 0.3282
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|binoculars|raw",
+        "combo": "and",
+        "family": "binoculars",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 81,
+          "n": 265,
+          "rate": 0.3057,
+          "cp_95_upper": 0.3556
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_pair|covariate_ols",
+        "combo": "and",
+        "family": "fast_detect_pair",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 48,
+          "n": 265,
+          "rate": 0.1811,
+          "cp_95_upper": 0.2245
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_pair|covariate_robust",
+        "combo": "and",
+        "family": "fast_detect_pair",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 77,
+          "n": 265,
+          "rate": 0.2906,
+          "cp_95_upper": 0.3399
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_pair|zs_covariate_ols",
+        "combo": "and",
+        "family": "fast_detect_pair",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 78,
+          "n": 265,
+          "rate": 0.2943,
+          "cp_95_upper": 0.3439
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_pair|zs_covariate_robust",
+        "combo": "and",
+        "family": "fast_detect_pair",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 77,
+          "n": 265,
+          "rate": 0.2906,
+          "cp_95_upper": 0.3399
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_pair|raw",
+        "combo": "and",
+        "family": "fast_detect_pair",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 79,
+          "n": 265,
+          "rate": 0.2981,
+          "cp_95_upper": 0.3478
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_inst|covariate_ols",
+        "combo": "and",
+        "family": "fast_detect_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 56,
+          "n": 265,
+          "rate": 0.2113,
+          "cp_95_upper": 0.2568
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_inst|covariate_robust",
+        "combo": "and",
+        "family": "fast_detect_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 89,
+          "n": 265,
+          "rate": 0.3358,
+          "cp_95_upper": 0.3867
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_inst|zs_covariate_ols",
+        "combo": "and",
+        "family": "fast_detect_inst",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 89,
+          "n": 265,
+          "rate": 0.3358,
+          "cp_95_upper": 0.3867
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_inst|zs_covariate_robust",
+        "combo": "and",
+        "family": "fast_detect_inst",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 90,
+          "n": 265,
+          "rate": 0.3396,
+          "cp_95_upper": 0.3905
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|fast_detect_inst|raw",
+        "combo": "and",
+        "family": "fast_detect_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 90,
+          "n": 265,
+          "rate": 0.3396,
+          "cp_95_upper": 0.3905
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|lastde_inst|covariate_ols",
+        "combo": "and",
+        "family": "lastde_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 75,
+          "n": 265,
+          "rate": 0.283,
+          "cp_95_upper": 0.3321
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|lastde_inst|covariate_robust",
+        "combo": "and",
+        "family": "lastde_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 72,
+          "n": 265,
+          "rate": 0.2717,
+          "cp_95_upper": 0.3203
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|lastde_inst|zs_covariate_ols",
+        "combo": "and",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 91,
+          "n": 265,
+          "rate": 0.3434,
+          "cp_95_upper": 0.3944
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|lastde_inst|zs_covariate_robust",
+        "combo": "and",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 74,
+          "n": 265,
+          "rate": 0.2792,
+          "cp_95_upper": 0.3282
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "and|lastde_inst|raw",
+        "combo": "and",
+        "family": "lastde_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 82,
+          "n": 265,
+          "rate": 0.3094,
+          "cp_95_upper": 0.3595
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "fisher|binoculars|covariate_ols",
+        "combo": "fisher",
+        "family": "binoculars",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 141,
+          "n": 265,
+          "rate": 0.5321,
+          "cp_95_upper": 0.5839
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "fisher|binoculars|covariate_robust",
+        "combo": "fisher",
+        "family": "binoculars",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 157,
+          "n": 265,
+          "rate": 0.5925,
+          "cp_95_upper": 0.643
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|binoculars|zs_covariate_ols",
+        "combo": "fisher",
+        "family": "binoculars",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 163,
+          "n": 265,
+          "rate": 0.6151,
+          "cp_95_upper": 0.665
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|binoculars|zs_covariate_robust",
+        "combo": "fisher",
+        "family": "binoculars",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 159,
+          "n": 265,
+          "rate": 0.6,
+          "cp_95_upper": 0.6504
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|binoculars|raw",
+        "combo": "fisher",
+        "family": "binoculars",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 160,
+          "n": 265,
+          "rate": 0.6038,
+          "cp_95_upper": 0.654
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_pair|covariate_ols",
+        "combo": "fisher",
+        "family": "fast_detect_pair",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 129,
+          "n": 265,
+          "rate": 0.4868,
+          "cp_95_upper": 0.5391
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_pair|covariate_robust",
+        "combo": "fisher",
+        "family": "fast_detect_pair",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 145,
+          "n": 265,
+          "rate": 0.5472,
+          "cp_95_upper": 0.5988
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_pair|zs_covariate_ols",
+        "combo": "fisher",
+        "family": "fast_detect_pair",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 144,
+          "n": 265,
+          "rate": 0.5434,
+          "cp_95_upper": 0.5951
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_pair|zs_covariate_robust",
+        "combo": "fisher",
+        "family": "fast_detect_pair",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 145,
+          "n": 265,
+          "rate": 0.5472,
+          "cp_95_upper": 0.5988
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_pair|raw",
+        "combo": "fisher",
+        "family": "fast_detect_pair",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 145,
+          "n": 265,
+          "rate": 0.5472,
+          "cp_95_upper": 0.5988
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_inst|covariate_ols",
+        "combo": "fisher",
+        "family": "fast_detect_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 130,
+          "n": 265,
+          "rate": 0.4906,
+          "cp_95_upper": 0.5429
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_inst|covariate_robust",
+        "combo": "fisher",
+        "family": "fast_detect_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 141,
+          "n": 265,
+          "rate": 0.5321,
+          "cp_95_upper": 0.5839
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_inst|zs_covariate_ols",
+        "combo": "fisher",
+        "family": "fast_detect_inst",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 148,
+          "n": 265,
+          "rate": 0.5585,
+          "cp_95_upper": 0.6099
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_inst|zs_covariate_robust",
+        "combo": "fisher",
+        "family": "fast_detect_inst",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 146,
+          "n": 265,
+          "rate": 0.5509,
+          "cp_95_upper": 0.6025
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|fast_detect_inst|raw",
+        "combo": "fisher",
+        "family": "fast_detect_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 4,
+            "n": 334,
+            "rate": 0.012,
+            "cp_95_upper": 0.0272
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 141,
+          "n": 265,
+          "rate": 0.5321,
+          "cp_95_upper": 0.5839
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|lastde_inst|covariate_ols",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 174,
+          "n": 265,
+          "rate": 0.6566,
+          "cp_95_upper": 0.705
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "fisher|lastde_inst|covariate_robust",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 186,
+          "n": 265,
+          "rate": 0.7019,
+          "cp_95_upper": 0.7481
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|lastde_inst|zs_covariate_ols",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 191,
+          "n": 265,
+          "rate": 0.7208,
+          "cp_95_upper": 0.766
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|lastde_inst|zs_covariate_robust",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 188,
+          "n": 265,
+          "rate": 0.7094,
+          "cp_95_upper": 0.7553
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "fisher|lastde_inst|raw",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 189,
+          "n": 265,
+          "rate": 0.7132,
+          "cp_95_upper": 0.7588
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|binoculars|covariate_ols",
+        "combo": "zero_shot_only",
+        "family": "binoculars",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 1,
+            "n": 300,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0157
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 112,
+          "n": 265,
+          "rate": 0.4226,
+          "cp_95_upper": 0.4749
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|binoculars|covariate_robust",
+        "combo": "zero_shot_only",
+        "family": "binoculars",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 96,
+          "n": 265,
+          "rate": 0.3623,
+          "cp_95_upper": 0.4137
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "zero_shot_only|binoculars|raw",
+        "combo": "zero_shot_only",
+        "family": "binoculars",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 1,
+            "n": 300,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0157
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 104,
+          "n": 265,
+          "rate": 0.3925,
+          "cp_95_upper": 0.4444
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_pair|covariate_ols",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_pair",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 1,
+            "n": 300,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0157
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 104,
+          "n": 265,
+          "rate": 0.3925,
+          "cp_95_upper": 0.4444
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_pair|covariate_robust",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_pair",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 1,
+            "n": 300,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0157
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 103,
+          "n": 265,
+          "rate": 0.3887,
+          "cp_95_upper": 0.4406
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_pair|raw",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_pair",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 1,
+            "n": 300,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0157
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 105,
+          "n": 265,
+          "rate": 0.3962,
+          "cp_95_upper": 0.4482
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_inst|covariate_ols",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 2,
+            "n": 300,
+            "rate": 0.0067,
+            "cp_95_upper": 0.0208
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 1,
+          "n": 281,
+          "rate": 0.0036,
+          "cp_95_upper": 0.0168
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 115,
+          "n": 265,
+          "rate": 0.434,
+          "cp_95_upper": 0.4863
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_inst|covariate_robust",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 2,
+            "n": 300,
+            "rate": 0.0067,
+            "cp_95_upper": 0.0208
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 1,
+          "n": 281,
+          "rate": 0.0036,
+          "cp_95_upper": 0.0168
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 116,
+          "n": 265,
+          "rate": 0.4377,
+          "cp_95_upper": 0.4901
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|fast_detect_inst|raw",
+        "combo": "zero_shot_only",
+        "family": "fast_detect_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 2,
+            "n": 300,
+            "rate": 0.0067,
+            "cp_95_upper": 0.0208
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 1,
+          "n": 281,
+          "rate": 0.0036,
+          "cp_95_upper": 0.0168
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 116,
+          "n": 265,
+          "rate": 0.4377,
+          "cp_95_upper": 0.4901
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|lastde_inst|covariate_ols",
+        "combo": "zero_shot_only",
+        "family": "lastde_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 101,
+          "n": 265,
+          "rate": 0.3811,
+          "cp_95_upper": 0.4329
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|lastde_inst|covariate_robust",
+        "combo": "zero_shot_only",
+        "family": "lastde_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 81,
+          "n": 265,
+          "rate": 0.3057,
+          "cp_95_upper": 0.3556
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "zero_shot_only|lastde_inst|raw",
+        "combo": "zero_shot_only",
+        "family": "lastde_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 90,
+          "n": 265,
+          "rate": 0.3396,
+          "cp_95_upper": 0.3905
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "roberta_only|-|covariate_ols",
+        "combo": "roberta_only",
+        "family": "-",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 117,
+          "n": 265,
+          "rate": 0.4415,
+          "cp_95_upper": 0.4939
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "roberta_only|-|covariate_robust",
+        "combo": "roberta_only",
+        "family": "-",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 2,
+            "n": 250,
+            "rate": 0.008,
+            "cp_95_upper": 0.025
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 4,
+          "n": 884,
+          "rate": 0.0045,
+          "cp_95_upper": 0.0103
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 188,
+          "n": 265,
+          "rate": 0.7094,
+          "cp_95_upper": 0.7553
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "roberta_only|-|raw",
+        "combo": "roberta_only",
+        "family": "-",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 193,
+          "n": 265,
+          "rate": 0.7283,
+          "cp_95_upper": 0.7731
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|binoculars|covariate_ols",
+        "combo": "score_avg_zscore",
+        "family": "binoculars",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 114,
+          "n": 265,
+          "rate": 0.4302,
+          "cp_95_upper": 0.4825
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "score_avg_zscore|binoculars|covariate_robust",
+        "combo": "score_avg_zscore",
+        "family": "binoculars",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 150,
+          "n": 265,
+          "rate": 0.566,
+          "cp_95_upper": 0.6173
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "score_avg_zscore|binoculars|raw",
+        "combo": "score_avg_zscore",
+        "family": "binoculars",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 150,
+          "n": 265,
+          "rate": 0.566,
+          "cp_95_upper": 0.6173
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_pair|covariate_ols",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_pair",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 128,
+          "n": 265,
+          "rate": 0.483,
+          "cp_95_upper": 0.5353
+        },
+        "passes_select_fpr_gate": true
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_pair|covariate_robust",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_pair",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 149,
+          "n": 265,
+          "rate": 0.5623,
+          "cp_95_upper": 0.6136
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_pair|raw",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_pair",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 148,
+          "n": 265,
+          "rate": 0.5585,
+          "cp_95_upper": 0.6099
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_inst|covariate_ols",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 1,
+            "n": 250,
+            "rate": 0.004,
+            "cp_95_upper": 0.0188
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 143,
+          "n": 265,
+          "rate": 0.5396,
+          "cp_95_upper": 0.5913
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_inst|covariate_robust",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 152,
+          "n": 265,
+          "rate": 0.5736,
+          "cp_95_upper": 0.6246
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|fast_detect_inst|raw",
+        "combo": "score_avg_zscore",
+        "family": "fast_detect_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 151,
+          "n": 265,
+          "rate": 0.5698,
+          "cp_95_upper": 0.6209
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|lastde_inst|covariate_ols",
+        "combo": "score_avg_zscore",
+        "family": "lastde_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 3,
+            "n": 250,
+            "rate": 0.012,
+            "cp_95_upper": 0.0307
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 1,
+          "n": 281,
+          "rate": 0.0036,
+          "cp_95_upper": 0.0168
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 118,
+          "n": 265,
+          "rate": 0.4453,
+          "cp_95_upper": 0.4977
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|lastde_inst|covariate_robust",
+        "combo": "score_avg_zscore",
+        "family": "lastde_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 2,
+            "n": 250,
+            "rate": 0.008,
+            "cp_95_upper": 0.025
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 193,
+          "n": 265,
+          "rate": 0.7283,
+          "cp_95_upper": 0.7731
+        },
+        "passes_select_fpr_gate": false
+      },
+      {
+        "label": "score_avg_zscore|lastde_inst|raw",
+        "combo": "score_avg_zscore",
+        "family": "lastde_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 2,
+            "n": 250,
+            "rate": 0.008,
+            "cp_95_upper": 0.025
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 3,
+          "n": 884,
+          "rate": 0.0034,
+          "cp_95_upper": 0.0087
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 193,
+          "n": 265,
+          "rate": 0.7283,
+          "cp_95_upper": 0.7731
+        },
+        "passes_select_fpr_gate": false
+      }
+    ],
+    "n_candidates": 67,
+    "n_passing": 26,
+    "best_and": "and|lastde_inst|zs_covariate_ols",
+    "best_fisher": "fisher|lastde_inst|covariate_ols",
+    "length_mode_comparison_for_final_combo_family": {
+      "covariate_ols": {
+        "label": "fisher|lastde_inst|covariate_ols",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 0,
+            "n": 334,
+            "rate": 0.0,
+            "cp_95_upper": 0.0089
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 174,
+          "n": 265,
+          "rate": 0.6566,
+          "cp_95_upper": 0.705
+        },
+        "passes_select_fpr_gate": true
+      },
+      "covariate_robust": {
+        "label": "fisher|lastde_inst|covariate_robust",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 186,
+          "n": 265,
+          "rate": 0.7019,
+          "cp_95_upper": 0.7481
+        },
+        "passes_select_fpr_gate": false
+      },
+      "zs_covariate_ols": {
+        "label": "fisher|lastde_inst|zs_covariate_ols",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_ols",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 191,
+          "n": 265,
+          "rate": 0.7208,
+          "cp_95_upper": 0.766
+        },
+        "passes_select_fpr_gate": false
+      },
+      "zs_covariate_robust": {
+        "label": "fisher|lastde_inst|zs_covariate_robust",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "zs_covariate_robust",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 2,
+            "n": 334,
+            "rate": 0.006,
+            "cp_95_upper": 0.0187
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 2,
+          "n": 884,
+          "rate": 0.0023,
+          "cp_95_upper": 0.0071
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 188,
+          "n": 265,
+          "rate": 0.7094,
+          "cp_95_upper": 0.7553
+        },
+        "passes_select_fpr_gate": false
+      },
+      "raw": {
+        "label": "fisher|lastde_inst|raw",
+        "combo": "fisher",
+        "family": "lastde_inst",
+        "mode": "raw",
+        "select_human_fpr_by_stratum": {
+          "academic_stem": {
+            "k": 0,
+            "n": 250,
+            "rate": 0.0,
+            "cp_95_upper": 0.0119
+          },
+          "student_l2": {
+            "k": 1,
+            "n": 334,
+            "rate": 0.003,
+            "cp_95_upper": 0.0141
+          },
+          "general": {
+            "k": 0,
+            "n": 300,
+            "rate": 0.0,
+            "cp_95_upper": 0.0099
+          }
+        },
+        "select_human_fpr_pooled": {
+          "k": 1,
+          "n": 884,
+          "rate": 0.0011,
+          "cp_95_upper": 0.0054
+        },
+        "val_cal_human_fpr_150plus": {
+          "k": 0,
+          "n": 281,
+          "rate": 0.0,
+          "cp_95_upper": 0.0106
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 189,
+          "n": 265,
+          "rate": 0.7132,
+          "cp_95_upper": 0.7588
+        },
+        "passes_select_fpr_gate": false
+      }
+    }
+  },
+  "final_config": {
+    "label": "fisher|lastde_inst|covariate_ols",
+    "combo": "fisher",
+    "family": "lastde_inst",
+    "mode": "covariate_ols"
+  },
+  "winner_passed_gate": true,
+  "alpha_sweep_select": [
+    {
+      "alpha": 0.0015,
+      "alpha_short": 0.0015,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 0,
+        "n": 265,
+        "rate": 0.0,
+        "cp_95_upper": 0.0112
+      },
+      "passes_select_fpr_gate": true
+    },
+    {
+      "alpha": 0.002,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 173,
+        "n": 265,
+        "rate": 0.6528,
+        "cp_95_upper": 0.7014
+      },
+      "passes_select_fpr_gate": true
+    },
+    {
+      "alpha": 0.003,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 173,
+        "n": 265,
+        "rate": 0.6528,
+        "cp_95_upper": 0.7014
+      },
+      "passes_select_fpr_gate": true
+    },
+    {
+      "alpha": 0.005,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 174,
+        "n": 265,
+        "rate": 0.6566,
+        "cp_95_upper": 0.705
+      },
+      "passes_select_fpr_gate": true
+    },
+    {
+      "alpha": 0.01,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 1,
+          "n": 300,
+          "rate": 0.0033,
+          "cp_95_upper": 0.0157
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 1,
+        "n": 884,
+        "rate": 0.0011,
+        "cp_95_upper": 0.0054
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 180,
+        "n": 265,
+        "rate": 0.6792,
+        "cp_95_upper": 0.7266
+      },
+      "passes_select_fpr_gate": false
+    },
+    {
+      "alpha": 0.02,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 4,
+          "n": 334,
+          "rate": 0.012,
+          "cp_95_upper": 0.0272
+        },
+        "general": {
+          "k": 1,
+          "n": 300,
+          "rate": 0.0033,
+          "cp_95_upper": 0.0157
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 5,
+        "n": 884,
+        "rate": 0.0057,
+        "cp_95_upper": 0.0119
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 185,
+        "n": 265,
+        "rate": 0.6981,
+        "cp_95_upper": 0.7446
+      },
+      "passes_select_fpr_gate": false
+    },
+    {
+      "alpha": 0.05,
+      "alpha_short": 0.002,
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 12,
+          "n": 334,
+          "rate": 0.0359,
+          "cp_95_upper": 0.0576
+        },
+        "general": {
+          "k": 5,
+          "n": 300,
+          "rate": 0.0167,
+          "cp_95_upper": 0.0347
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 17,
+        "n": 884,
+        "rate": 0.0192,
+        "cp_95_upper": 0.0287
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 195,
+        "n": 265,
+        "rate": 0.7358,
+        "cp_95_upper": 0.7801
+      },
+      "passes_select_fpr_gate": false
+    }
+  ],
+  "ood_gate_select_ablation": {
+    "pretrained_partial_drop5": {
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 174,
+        "n": 265,
+        "rate": 0.6566,
+        "cp_95_upper": 0.705
+      },
+      "passes_select_fpr_gate": true
+    },
+    "pretrained_full_drop0": {
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 173,
+        "n": 265,
+        "rate": 0.6528,
+        "cp_95_upper": 0.7014
+      },
+      "passes_select_fpr_gate": true
+    },
+    "none": {
+      "select_human_fpr_by_stratum": {
+        "academic_stem": {
+          "k": 0,
+          "n": 250,
+          "rate": 0.0,
+          "cp_95_upper": 0.0119
+        },
+        "student_l2": {
+          "k": 0,
+          "n": 334,
+          "rate": 0.0,
+          "cp_95_upper": 0.0089
+        },
+        "general": {
+          "k": 0,
+          "n": 300,
+          "rate": 0.0,
+          "cp_95_upper": 0.0099
+        }
+      },
+      "select_human_fpr_pooled": {
+        "k": 0,
+        "n": 884,
+        "rate": 0.0,
+        "cp_95_upper": 0.0034
+      },
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "val_cal_ai_recall_150plus": {
+        "k": 174,
+        "n": 265,
+        "rate": 0.6566,
+        "cp_95_upper": 0.705
+      },
+      "passes_select_fpr_gate": true
+    }
+  },
+  "final_locked_test": {
+    "locked_ood_test_150plus_overall": {
+      "n": 1056,
+      "counts": {
+        "AI-generated": 3,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 724,
+        "Inconclusive": 323,
+        "Inconclusive (unfamiliar genre)": 6,
+        "Insufficient text": 0,
+        "Not supported": 0
+      },
+      "abstention_rate": 0.3116,
+      "ood_flagged_count": 6,
+      "human_fpr": {
+        "k": 3,
+        "n": 1056,
+        "rate": 0.0028,
+        "cp_95_upper": 0.0073
+      },
+      "no_strong_signal_rate": 0.6856,
+      "passes_1pct_cp95_ship_gate": true
+    },
+    "locked_ood_test_150plus_by_stratum": {
+      "academic_stem": {
+        "n": 307,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 183,
+          "Inconclusive": 122,
+          "Inconclusive (unfamiliar genre)": 1,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.4007,
+        "ood_flagged_count": 1,
+        "human_fpr": {
+          "k": 1,
+          "n": 307,
+          "rate": 0.0033,
+          "cp_95_upper": 0.0154
+        },
+        "no_strong_signal_rate": 0.5961,
+        "passes_1pct_cp95_ship_gate": false,
+        "cp_bonferroni_3strata_upper": 0.0195
+      },
+      "general": {
+        "n": 360,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 254,
+          "Inconclusive": 101,
+          "Inconclusive (unfamiliar genre)": 4,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.2917,
+        "ood_flagged_count": 4,
+        "human_fpr": {
+          "k": 1,
+          "n": 360,
+          "rate": 0.0028,
+          "cp_95_upper": 0.0131
+        },
+        "no_strong_signal_rate": 0.7056,
+        "passes_1pct_cp95_ship_gate": false,
+        "cp_bonferroni_3strata_upper": 0.0167
+      },
+      "student_l2": {
+        "n": 389,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 287,
+          "Inconclusive": 100,
+          "Inconclusive (unfamiliar genre)": 1,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.2596,
+        "ood_flagged_count": 1,
+        "human_fpr": {
+          "k": 1,
+          "n": 389,
+          "rate": 0.0026,
+          "cp_95_upper": 0.0121
+        },
+        "no_strong_signal_rate": 0.7378,
+        "passes_1pct_cp95_ship_gate": false,
+        "cp_bonferroni_3strata_upper": 0.0154
+      }
+    },
+    "locked_ood_test_all_overall": {
+      "n": 1200,
+      "counts": {
+        "AI-generated": 3,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 724,
+        "Inconclusive": 323,
+        "Inconclusive (unfamiliar genre)": 6,
+        "Insufficient text": 143,
+        "Not supported": 1
+      },
+      "abstention_rate": 0.3942,
+      "ood_flagged_count": 6,
+      "human_fpr": {
+        "k": 3,
+        "n": 1200,
+        "rate": 0.0025,
+        "cp_95_upper": 0.0064
+      },
+      "no_strong_signal_rate": 0.6033,
+      "passes_1pct_cp95_ship_gate": true
+    },
+    "locked_ood_test_all_by_stratum": {
+      "academic_stem": {
+        "n": 400,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 183,
+          "Inconclusive": 122,
+          "Inconclusive (unfamiliar genre)": 1,
+          "Insufficient text": 93,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.54,
+        "ood_flagged_count": 1,
+        "human_fpr": {
+          "k": 1,
+          "n": 400,
+          "rate": 0.0025,
+          "cp_95_upper": 0.0118
+        },
+        "no_strong_signal_rate": 0.4575,
+        "passes_1pct_cp95_ship_gate": false
+      },
+      "general": {
+        "n": 400,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 254,
+          "Inconclusive": 101,
+          "Inconclusive (unfamiliar genre)": 4,
+          "Insufficient text": 39,
+          "Not supported": 1
+        },
+        "abstention_rate": 0.3625,
+        "ood_flagged_count": 4,
+        "human_fpr": {
+          "k": 1,
+          "n": 400,
+          "rate": 0.0025,
+          "cp_95_upper": 0.0118
+        },
+        "no_strong_signal_rate": 0.635,
+        "passes_1pct_cp95_ship_gate": false
+      },
+      "student_l2": {
+        "n": 400,
+        "counts": {
+          "AI-generated": 1,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 287,
+          "Inconclusive": 100,
+          "Inconclusive (unfamiliar genre)": 1,
+          "Insufficient text": 11,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.28,
+        "ood_flagged_count": 1,
+        "human_fpr": {
+          "k": 1,
+          "n": 400,
+          "rate": 0.0025,
+          "cp_95_upper": 0.0118
+        },
+        "no_strong_signal_rate": 0.7175,
+        "passes_1pct_cp95_ship_gate": false
+      }
+    },
+    "raid_test_clean": {
+      "n": 536,
+      "counts": {
+        "AI-generated": 131,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 180,
+        "Inconclusive": 108,
+        "Inconclusive (unfamiliar genre)": 4,
+        "Insufficient text": 105,
+        "Not supported": 8
+      },
+      "abstention_rate": 0.4198,
+      "ood_flagged_count": 4,
+      "human_fpr": {
+        "k": 2,
+        "n": 298,
+        "rate": 0.0067,
+        "cp_95_upper": 0.021
+      },
+      "human_abstention_rate": 0.3926,
+      "ai_recall_all": {
+        "k": 129,
+        "n": 238,
+        "rate": 0.542,
+        "cp_95_upper": 0.5966
+      },
+      "ai_recall_supported_150plus": {
+        "k": 129,
+        "n": 172,
+        "rate": 0.75,
+        "cp_95_upper": 0.8037
+      },
+      "ai_abstention_rate": 0.4538,
+      "bootstrap_95_ci": {
+        "human_fpr": {
+          "estimate": 0.0067,
+          "ci_low": 0.0,
+          "ci_high": 0.0168,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 298
+        },
+        "ai_recall_all": {
+          "estimate": 0.542,
+          "ci_low": 0.4666,
+          "ci_high": 0.6125,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 118
+        },
+        "ai_recall_supported_150plus": {
+          "estimate": 0.75,
+          "ci_low": 0.6826,
+          "ci_high": 0.8118,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "n_groups": 99
+        }
+      }
+    },
+    "raid_test_clean_by_length_bin": {
+      "150_299": {
+        "n": 271,
+        "counts": {
+          "AI-generated": 64,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 121,
+          "Inconclusive": 80,
+          "Inconclusive (unfamiliar genre)": 4,
+          "Insufficient text": 0,
+          "Not supported": 2
+        },
+        "abstention_rate": 0.3173,
+        "ood_flagged_count": 4,
+        "human_fpr": {
+          "k": 0,
+          "n": 172,
+          "rate": 0.0,
+          "cp_95_upper": 0.0173
+        },
+        "human_abstention_rate": 0.3023,
+        "ai_recall_all": {
+          "k": 64,
+          "n": 99,
+          "rate": 0.6465,
+          "cp_95_upper": 0.7264
+        },
+        "ai_recall_supported_150plus": {
+          "k": 64,
+          "n": 99,
+          "rate": 0.6465,
+          "cp_95_upper": 0.7264
+        },
+        "ai_abstention_rate": 0.3434
+      },
+      "300_plus": {
+        "n": 156,
+        "counts": {
+          "AI-generated": 67,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 59,
+          "Inconclusive": 28,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 0,
+          "Not supported": 2
+        },
+        "abstention_rate": 0.1923,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 2,
+          "n": 81,
+          "rate": 0.0247,
+          "cp_95_upper": 0.0757
+        },
+        "human_abstention_rate": 0.2469,
+        "ai_recall_all": {
+          "k": 65,
+          "n": 75,
+          "rate": 0.8667,
+          "cp_95_upper": 0.9258
+        },
+        "ai_recall_supported_150plus": {
+          "k": 65,
+          "n": 73,
+          "rate": 0.8904,
+          "cp_95_upper": 0.9443
+        },
+        "ai_abstention_rate": 0.1333
+      },
+      "under_150": {
+        "n": 109,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 0,
+          "Inconclusive": 0,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 105,
+          "Not supported": 4
+        },
+        "abstention_rate": 1.0,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 45,
+          "rate": 0.0,
+          "cp_95_upper": 0.0644
+        },
+        "human_abstention_rate": 1.0,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 64,
+          "rate": 0.0,
+          "cp_95_upper": 0.0457
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "ai_abstention_rate": 1.0
+      }
+    },
+    "raid_test_non_paraphrase_attacks": {
+      "n": 182,
+      "counts": {
+        "AI-generated": 80,
+        "AI-edited / paraphrased": 0,
+        "No strong AI signal": 20,
+        "Inconclusive": 39,
+        "Inconclusive (unfamiliar genre)": 4,
+        "Insufficient text": 36,
+        "Not supported": 3
+      },
+      "abstention_rate": 0.4505,
+      "ood_flagged_count": 4,
+      "human_fpr": {
+        "k": 0,
+        "n": 27,
+        "rate": 0.0,
+        "cp_95_upper": 0.105
+      },
+      "human_abstention_rate": 0.2593,
+      "ai_recall_all": {
+        "k": 80,
+        "n": 155,
+        "rate": 0.5161,
+        "cp_95_upper": 0.5847
+      },
+      "ai_recall_supported_150plus": {
+        "k": 80,
+        "n": 117,
+        "rate": 0.6838,
+        "cp_95_upper": 0.7546
+      },
+      "ai_abstention_rate": 0.4839
+    },
+    "raid_paraphrase_test": {
+      "domain_matched_abstracts_reviews": {
+        "n": 307,
+        "counts": {
+          "AI-generated": 17,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 102,
+          "Inconclusive": 111,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 77,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.6124,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 205,
+          "rate": 0.0,
+          "cp_95_upper": 0.0145
+        },
+        "human_abstention_rate": 0.5268,
+        "ai_recall_all": {
+          "k": 17,
+          "n": 102,
+          "rate": 0.1667,
+          "cp_95_upper": 0.2394
+        },
+        "ai_recall_supported_150plus": {
+          "k": 17,
+          "n": 53,
+          "rate": 0.3208,
+          "cp_95_upper": 0.4414
+        },
+        "ai_abstention_rate": 0.7843,
+        "bootstrap_95_ci": {
+          "human_fpr": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 205
+          },
+          "ai_recall_all": {
+            "estimate": 0.1667,
+            "ci_low": 0.0865,
+            "ci_high": 0.2525,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 54
+          },
+          "ai_recall_supported_150plus": {
+            "estimate": 0.3208,
+            "ci_low": 0.1818,
+            "ci_high": 0.463,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 30
+          }
+        }
+      },
+      "ai_only_all_domains": {
+        "n": 274,
+        "counts": {
+          "AI-generated": 74,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 9,
+          "Inconclusive": 116,
+          "Inconclusive (unfamiliar genre)": 5,
+          "Insufficient text": 69,
+          "Not supported": 1
+        },
+        "abstention_rate": 0.6971,
+        "ood_flagged_count": 5,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 74,
+          "n": 274,
+          "rate": 0.2701,
+          "cp_95_upper": 0.3178
+        },
+        "ai_recall_supported_150plus": {
+          "k": 74,
+          "n": 204,
+          "rate": 0.3627,
+          "cp_95_upper": 0.4218
+        },
+        "ai_abstention_rate": 0.6971,
+        "bootstrap_95_ci": {
+          "human_fpr": null,
+          "ai_recall_all": {
+            "estimate": 0.2701,
+            "ci_low": 0.2096,
+            "ci_high": 0.3261,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 142
+          },
+          "ai_recall_supported_150plus": {
+            "estimate": 0.3627,
+            "ci_low": 0.2915,
+            "ci_high": 0.4327,
+            "n_boot": 2000,
+            "n_valid": 2000,
+            "n_groups": 115
+          }
+        }
+      },
+      "per_domain": {
+        "abstracts": {
+          "n": 181,
+          "counts": {
+            "AI-generated": 9,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 38,
+            "Inconclusive": 76,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 58,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.7403,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 117,
+            "rate": 0.0,
+            "cp_95_upper": 0.0253
+          },
+          "human_abstention_rate": 0.6752,
+          "ai_recall_all": {
+            "k": 9,
+            "n": 64,
+            "rate": 0.1406,
+            "cp_95_upper": 0.2326
+          },
+          "ai_recall_supported_150plus": {
+            "k": 9,
+            "n": 21,
+            "rate": 0.4286,
+            "cp_95_upper": 0.6281
+          },
+          "ai_abstention_rate": 0.8594
+        },
+        "books": {
+          "n": 31,
+          "counts": {
+            "AI-generated": 3,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 23,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 1,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8065,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 3,
+            "n": 31,
+            "rate": 0.0968,
+            "cp_95_upper": 0.2315
+          },
+          "ai_recall_supported_150plus": {
+            "k": 3,
+            "n": 30,
+            "rate": 0.1,
+            "cp_95_upper": 0.2386
+          },
+          "ai_abstention_rate": 0.8065
+        },
+        "news": {
+          "n": 24,
+          "counts": {
+            "AI-generated": 11,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 12,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 1,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.5417,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583,
+            "cp_95_upper": 0.6424
+          },
+          "ai_recall_supported_150plus": {
+            "k": 11,
+            "n": 23,
+            "rate": 0.4783,
+            "cp_95_upper": 0.6649
+          },
+          "ai_abstention_rate": 0.5417
+        },
+        "reddit": {
+          "n": 60,
+          "counts": {
+            "AI-generated": 10,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 1,
+            "Inconclusive": 33,
+            "Inconclusive (unfamiliar genre)": 3,
+            "Insufficient text": 13,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8167,
+          "ood_flagged_count": 3,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 10,
+            "n": 60,
+            "rate": 0.1667,
+            "cp_95_upper": 0.2663
+          },
+          "ai_recall_supported_150plus": {
+            "k": 10,
+            "n": 47,
+            "rate": 0.2128,
+            "cp_95_upper": 0.3341
+          },
+          "ai_abstention_rate": 0.8167
+        },
+        "reviews": {
+          "n": 126,
+          "counts": {
+            "AI-generated": 8,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 64,
+            "Inconclusive": 35,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 19,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4286,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 88,
+            "rate": 0.0,
+            "cp_95_upper": 0.0335
+          },
+          "human_abstention_rate": 0.3295,
+          "ai_recall_all": {
+            "k": 8,
+            "n": 38,
+            "rate": 0.2105,
+            "cp_95_upper": 0.3479
+          },
+          "ai_recall_supported_150plus": {
+            "k": 8,
+            "n": 32,
+            "rate": 0.25,
+            "cp_95_upper": 0.4061
+          },
+          "ai_abstention_rate": 0.6579
+        },
+        "wiki": {
+          "n": 57,
+          "counts": {
+            "AI-generated": 33,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 17,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 0.4211,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 33,
+            "n": 57,
+            "rate": 0.5789,
+            "cp_95_upper": 0.6901
+          },
+          "ai_recall_supported_150plus": {
+            "k": 33,
+            "n": 51,
+            "rate": 0.6471,
+            "cp_95_upper": 0.758
+          },
+          "ai_abstention_rate": 0.4211
+        }
+      }
+    }
+  },
+  "wrong_genre": {
+    "note": "rows = true genre, columns = genre the user picked; diagonal = correct pick",
+    "locked_human_150plus": {
+      "academic_stem": {
+        "academic_stem": {
+          "n": 307,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 183,
+            "Inconclusive": 122,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.4007,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 1,
+            "n": 307,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0154
+          },
+          "no_strong_signal_rate": 0.5961,
+          "passes_1pct_cp95_ship_gate": false
+        },
+        "student_l2": {
+          "n": 307,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 33,
+            "Inconclusive": 49,
+            "Inconclusive (unfamiliar genre)": 225,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8925,
+          "ood_flagged_count": 225,
+          "human_fpr": {
+            "k": 0,
+            "n": 307,
+            "rate": 0.0,
+            "cp_95_upper": 0.0097
+          },
+          "no_strong_signal_rate": 0.1075,
+          "passes_1pct_cp95_ship_gate": true
+        },
+        "general": {
+          "n": 307,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 95,
+            "Inconclusive": 181,
+            "Inconclusive (unfamiliar genre)": 30,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.6873,
+          "ood_flagged_count": 30,
+          "human_fpr": {
+            "k": 1,
+            "n": 307,
+            "rate": 0.0033,
+            "cp_95_upper": 0.0154
+          },
+          "no_strong_signal_rate": 0.3094,
+          "passes_1pct_cp95_ship_gate": false
+        }
+      },
+      "general": {
+        "academic_stem": {
+          "n": 360,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 8,
+            "Inconclusive": 10,
+            "Inconclusive (unfamiliar genre)": 342,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.9778,
+          "ood_flagged_count": 342,
+          "human_fpr": {
+            "k": 0,
+            "n": 360,
+            "rate": 0.0,
+            "cp_95_upper": 0.0083
+          },
+          "no_strong_signal_rate": 0.0222,
+          "passes_1pct_cp95_ship_gate": true
+        },
+        "student_l2": {
+          "n": 360,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 164,
+            "Inconclusive": 55,
+            "Inconclusive (unfamiliar genre)": 141,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.5444,
+          "ood_flagged_count": 141,
+          "human_fpr": {
+            "k": 0,
+            "n": 360,
+            "rate": 0.0,
+            "cp_95_upper": 0.0083
+          },
+          "no_strong_signal_rate": 0.4556,
+          "passes_1pct_cp95_ship_gate": true
+        },
+        "general": {
+          "n": 360,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 254,
+            "Inconclusive": 101,
+            "Inconclusive (unfamiliar genre)": 4,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.2917,
+          "ood_flagged_count": 4,
+          "human_fpr": {
+            "k": 1,
+            "n": 360,
+            "rate": 0.0028,
+            "cp_95_upper": 0.0131
+          },
+          "no_strong_signal_rate": 0.7056,
+          "passes_1pct_cp95_ship_gate": false
+        }
+      },
+      "student_l2": {
+        "academic_stem": {
+          "n": 389,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 0,
+            "Inconclusive (unfamiliar genre)": 389,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 1.0,
+          "ood_flagged_count": 389,
+          "human_fpr": {
+            "k": 0,
+            "n": 389,
+            "rate": 0.0,
+            "cp_95_upper": 0.0077
+          },
+          "no_strong_signal_rate": 0.0,
+          "passes_1pct_cp95_ship_gate": true
+        },
+        "student_l2": {
+          "n": 389,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 287,
+            "Inconclusive": 100,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.2596,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 1,
+            "n": 389,
+            "rate": 0.0026,
+            "cp_95_upper": 0.0121
+          },
+          "no_strong_signal_rate": 0.7378,
+          "passes_1pct_cp95_ship_gate": false
+        },
+        "general": {
+          "n": 389,
+          "counts": {
+            "AI-generated": 4,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 187,
+            "Inconclusive": 67,
+            "Inconclusive (unfamiliar genre)": 131,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.509,
+          "ood_flagged_count": 131,
+          "human_fpr": {
+            "k": 4,
+            "n": 389,
+            "rate": 0.0103,
+            "cp_95_upper": 0.0234
+          },
+          "no_strong_signal_rate": 0.4807,
+          "passes_1pct_cp95_ship_gate": false
+        }
+      }
+    },
+    "raid_test_clean_ai_150plus": {
+      "academic_stem": {
+        "academic_stem": {
+          "n": 21,
+          "counts": {
+            "AI-generated": 17,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 3,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.1905,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 17,
+            "n": 21,
+            "rate": 0.8095,
+            "cp_95_upper": 0.9322
+          },
+          "ai_recall_supported_150plus": {
+            "k": 17,
+            "n": 21,
+            "rate": 0.8095,
+            "cp_95_upper": 0.9322
+          },
+          "ai_abstention_rate": 0.1905
+        },
+        "student_l2": {
+          "n": 21,
+          "counts": {
+            "AI-generated": 3,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 1,
+            "Inconclusive (unfamiliar genre)": 17,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8571,
+          "ood_flagged_count": 17,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 3,
+            "n": 21,
+            "rate": 0.1429,
+            "cp_95_upper": 0.3292
+          },
+          "ai_recall_supported_150plus": {
+            "k": 3,
+            "n": 21,
+            "rate": 0.1429,
+            "cp_95_upper": 0.3292
+          },
+          "ai_abstention_rate": 0.8571
+        },
+        "general": {
+          "n": 21,
+          "counts": {
+            "AI-generated": 17,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 1,
+            "Inconclusive": 2,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.1429,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 17,
+            "n": 21,
+            "rate": 0.8095,
+            "cp_95_upper": 0.9322
+          },
+          "ai_recall_supported_150plus": {
+            "k": 17,
+            "n": 21,
+            "rate": 0.8095,
+            "cp_95_upper": 0.9322
+          },
+          "ai_abstention_rate": 0.1429
+        }
+      },
+      "general": {
+        "academic_stem": {
+          "n": 153,
+          "counts": {
+            "AI-generated": 6,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 3,
+            "Inconclusive (unfamiliar genre)": 142,
+            "Insufficient text": 0,
+            "Not supported": 2
+          },
+          "abstention_rate": 0.9608,
+          "ood_flagged_count": 142,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 6,
+            "n": 153,
+            "rate": 0.0392,
+            "cp_95_upper": 0.0759
+          },
+          "ai_recall_supported_150plus": {
+            "k": 6,
+            "n": 151,
+            "rate": 0.0397,
+            "cp_95_upper": 0.0769
+          },
+          "ai_abstention_rate": 0.9608
+        },
+        "student_l2": {
+          "n": 153,
+          "counts": {
+            "AI-generated": 43,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 36,
+            "Inconclusive (unfamiliar genre)": 72,
+            "Insufficient text": 0,
+            "Not supported": 2
+          },
+          "abstention_rate": 0.719,
+          "ood_flagged_count": 72,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 43,
+            "n": 153,
+            "rate": 0.281,
+            "cp_95_upper": 0.347
+          },
+          "ai_recall_supported_150plus": {
+            "k": 43,
+            "n": 151,
+            "rate": 0.2848,
+            "cp_95_upper": 0.3513
+          },
+          "ai_abstention_rate": 0.719
+        },
+        "general": {
+          "n": 153,
+          "counts": {
+            "AI-generated": 112,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 1,
+            "Inconclusive": 37,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 2
+          },
+          "abstention_rate": 0.2614,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 112,
+            "n": 153,
+            "rate": 0.732,
+            "cp_95_upper": 0.7904
+          },
+          "ai_recall_supported_150plus": {
+            "k": 112,
+            "n": 151,
+            "rate": 0.7417,
+            "cp_95_upper": 0.7996
+          },
+          "ai_abstention_rate": 0.2614
+        }
+      }
+    },
+    "gemini_ai_generated": {
+      "academic_stem": {
+        "academic_stem": {
+          "n": 50,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 41,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 0.94,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 50,
+            "rate": 0.0,
+            "cp_95_upper": 0.0582
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 44,
+            "rate": 0.0,
+            "cp_95_upper": 0.0658
+          },
+          "ai_abstention_rate": 0.94
+        },
+        "student_l2": {
+          "n": 50,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 0,
+            "Inconclusive (unfamiliar genre)": 44,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 1.0,
+          "ood_flagged_count": 44,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 50,
+            "rate": 0.0,
+            "cp_95_upper": 0.0582
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 44,
+            "rate": 0.0,
+            "cp_95_upper": 0.0658
+          },
+          "ai_abstention_rate": 1.0
+        },
+        "general": {
+          "n": 50,
+          "counts": {
+            "AI-generated": 1,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 32,
+            "Inconclusive (unfamiliar genre)": 11,
+            "Insufficient text": 5,
+            "Not supported": 1
+          },
+          "abstention_rate": 0.98,
+          "ood_flagged_count": 11,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 1,
+            "n": 50,
+            "rate": 0.02,
+            "cp_95_upper": 0.0914
+          },
+          "ai_recall_supported_150plus": {
+            "k": 1,
+            "n": 44,
+            "rate": 0.0227,
+            "cp_95_upper": 0.1033
+          },
+          "ai_abstention_rate": 0.98
+        }
+      },
+      "student_l2": {
+        "academic_stem": {
+          "n": 99,
+          "counts": {
+            "AI-generated": 0,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 0,
+            "Inconclusive": 3,
+            "Inconclusive (unfamiliar genre)": 96,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 1.0,
+          "ood_flagged_count": 96,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 0,
+            "n": 99,
+            "rate": 0.0,
+            "cp_95_upper": 0.0298
+          },
+          "ai_recall_supported_150plus": {
+            "k": 0,
+            "n": 99,
+            "rate": 0.0,
+            "cp_95_upper": 0.0298
+          },
+          "ai_abstention_rate": 1.0
+        },
+        "student_l2": {
+          "n": 99,
+          "counts": {
+            "AI-generated": 8,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 88,
+            "Inconclusive (unfamiliar genre)": 0,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.8889,
+          "ood_flagged_count": 0,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 8,
+            "n": 99,
+            "rate": 0.0808,
+            "cp_95_upper": 0.1411
+          },
+          "ai_recall_supported_150plus": {
+            "k": 8,
+            "n": 99,
+            "rate": 0.0808,
+            "cp_95_upper": 0.1411
+          },
+          "ai_abstention_rate": 0.8889
+        },
+        "general": {
+          "n": 99,
+          "counts": {
+            "AI-generated": 34,
+            "AI-edited / paraphrased": 0,
+            "No strong AI signal": 3,
+            "Inconclusive": 61,
+            "Inconclusive (unfamiliar genre)": 1,
+            "Insufficient text": 0,
+            "Not supported": 0
+          },
+          "abstention_rate": 0.6263,
+          "ood_flagged_count": 1,
+          "human_fpr": {
+            "k": 0,
+            "n": 0,
+            "rate": null,
+            "cp_95_upper": null
+          },
+          "human_abstention_rate": null,
+          "ai_recall_all": {
+            "k": 34,
+            "n": 99,
+            "rate": 0.3434,
+            "cp_95_upper": 0.4298
+          },
+          "ai_recall_supported_150plus": {
+            "k": 34,
+            "n": 99,
+            "rate": 0.3434,
+            "cp_95_upper": 0.4298
+          },
+          "ai_abstention_rate": 0.6263
+        }
+      }
+    }
+  },
+  "gemini_eval": {
+    "models": [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite"
+    ],
+    "by_cell": {
+      "academic_abstract": {
+        "n": 50,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 3,
+          "Inconclusive": 41,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 5,
+          "Not supported": 1
+        },
+        "abstention_rate": 0.94,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 50,
+          "rate": 0.0,
+          "cp_95_upper": 0.0582
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 44,
+          "rate": 0.0,
+          "cp_95_upper": 0.0658
+        },
+        "ai_abstention_rate": 0.94
+      },
+      "ellipse_ell_style": {
+        "n": 50,
+        "counts": {
+          "AI-generated": 2,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 3,
+          "Inconclusive": 45,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.9,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 2,
+          "n": 50,
+          "rate": 0.04,
+          "cp_95_upper": 0.1206
+        },
+        "ai_recall_supported_150plus": {
+          "k": 2,
+          "n": 50,
+          "rate": 0.04,
+          "cp_95_upper": 0.1206
+        },
+        "ai_abstention_rate": 0.9
+      },
+      "ellipse_plain": {
+        "n": 49,
+        "counts": {
+          "AI-generated": 6,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 0,
+          "Inconclusive": 43,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.8776,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 6,
+          "n": 49,
+          "rate": 0.1224,
+          "cp_95_upper": 0.2274
+        },
+        "ai_recall_supported_150plus": {
+          "k": 6,
+          "n": 49,
+          "rate": 0.1224,
+          "cp_95_upper": 0.2274
+        },
+        "ai_abstention_rate": 0.8776
+      },
+      "ellipse_polished_human": {
+        "n": 49,
+        "counts": {
+          "AI-generated": 4,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 0,
+          "Inconclusive": 45,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.9184,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 4,
+          "n": 49,
+          "rate": 0.0816,
+          "cp_95_upper": 0.1771
+        },
+        "ai_recall_supported_150plus": {
+          "k": 4,
+          "n": 49,
+          "rate": 0.0816,
+          "cp_95_upper": 0.1771
+        },
+        "ai_abstention_rate": 0.9184
+      }
+    },
+    "ai_generated_recall_by_stratum": {
+      "academic_stem": {
+        "n": 50,
+        "counts": {
+          "AI-generated": 0,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 3,
+          "Inconclusive": 41,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 5,
+          "Not supported": 1
+        },
+        "abstention_rate": 0.94,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 0,
+          "n": 50,
+          "rate": 0.0,
+          "cp_95_upper": 0.0582
+        },
+        "ai_recall_supported_150plus": {
+          "k": 0,
+          "n": 44,
+          "rate": 0.0,
+          "cp_95_upper": 0.0658
+        },
+        "ai_abstention_rate": 0.94
+      },
+      "student_l2": {
+        "n": 99,
+        "counts": {
+          "AI-generated": 8,
+          "AI-edited / paraphrased": 0,
+          "No strong AI signal": 3,
+          "Inconclusive": 88,
+          "Inconclusive (unfamiliar genre)": 0,
+          "Insufficient text": 0,
+          "Not supported": 0
+        },
+        "abstention_rate": 0.8889,
+        "ood_flagged_count": 0,
+        "human_fpr": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "cp_95_upper": null
+        },
+        "human_abstention_rate": null,
+        "ai_recall_all": {
+          "k": 8,
+          "n": 99,
+          "rate": 0.0808,
+          "cp_95_upper": 0.1411
+        },
+        "ai_recall_supported_150plus": {
+          "k": 8,
+          "n": 99,
+          "rate": 0.0808,
+          "cp_95_upper": 0.1411
+        },
+        "ai_abstention_rate": 0.8889
+      }
+    },
+    "ai_polished_human_flag_rate": {
+      "k": 4,
+      "n": 49,
+      "rate": 0.0816,
+      "cp_95_upper": 0.1771
+    },
+    "source_humans_unpolished_flag_rate": {
+      "k": 1,
+      "n": 49,
+      "rate": 0.0204,
+      "cp_95_upper": 0.0932
+    }
+  },
+  "notes": {
+    "temperature_scaling": "monotone in the logit, so it cannot change conformal p-values; kept for NLL/ECE only",
+    "joint_confidence": "three strata each certified at one-sided 95% give >= 1 - 3*0.05 = 85% joint confidence (0.95^3 = 85.7% if independent); cp_bonferroni_3strata_upper gives 95% joint coverage"
+  }
+}

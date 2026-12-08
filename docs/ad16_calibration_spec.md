@@ -82,3 +82,28 @@ To prevent domain shift from inflating or masking paraphrase AUROC when `raid_ex
 1. Never report an unadjusted 6-domain pooled paraphrase AUROC on `raid_expanded.jsonl`.
 2. Always report **domain-matched paraphrase AUROC, AI recall, and human-flagged rate restricted to `abstracts + reviews`** (with paired `source_id`-grouped bootstrap 95% CIs).
 3. Always report **per-domain AI recall** across all 6 domains (`abstracts`, `books`, `news`, `reddit`, `reviews`, `wiki`) and **per-domain AUROC** wherever both classes exist (`abstracts`, `reviews`).
+
+---
+
+## 5. Selection Protocol (added in v0.8.0)
+
+The v0.7.0 runs chose among combination rules, conformal modes, zero-shot families, and OOD gates while looking at `locked_ood_test`, so those locked numbers are **post-selection** and are not valid held-out estimates. From v0.8.0 every choice reads only `select` and RAID `val_cal`:
+
+1. **Split.** The `>= 150`-word `cal` pool is split per stratum with `GroupShuffleSplit(groups=group_id, test_size=1/3, random_state=13)` into `cal_fit` (conformal pools, length standardizers, Fisher pools, OOD gate) and `select` (human false positives for model selection). Sizes: `academic_stem` 499 / 250, `student_l2` 642 / 334 (22 / 11 ELLIPSE prompts), `general` 600 / 300.
+2. **k = 0 check.** `alpha_short = 0.002` needs `n_cal >= 499` (`min_cal_size_for_alpha`). `academic_stem` sits exactly at 499 (`min p = 0.002`), so every cell still reaches `k = 0` at both alphas; alphas are unchanged. The trade-off is that `select` (250-334 per stratum) is too small to certify `<= 1%` by itself; it is used for choosing, not for claims.
+3. **Candidates.** 67 configs: rule (`and`, `fisher`, `zero_shot_only`, `roberta_only`, `score_avg_zscore`) x zero-shot family (`binoculars`, `fast_detect_pair`, `fast_detect_inst`, `lastde_inst`) x length mode (`covariate_ols`, `covariate_robust`, `zs_covariate_ols`, `zs_covariate_robust`, `raw`; the `zs_*` modes standardize only the zero-shot score and leave the Transformer logit raw).
+4. **Gate and objective.** A config passes when it has 0 false positives in every `select` stratum and on `val_cal` humans (`>= 150` words), mirroring the locked ship gate (only `k = 0` gives CP95 `<= 1%` at the locked n). Among passing configs the highest `val_cal` AI recall (`>= 150` words, all `val_cal` attacks) wins; ties keep the listed order (AND first, `binoculars` + `covariate_ols` first). The OOD gate is fixed by this spec (frozen pretrained partial-Mahalanobis, `drop_top_k = 5`, fit on `cal_fit`); alternatives are reported on `select` only. A first select-only run used a looser gate (per-stratum FPR `<= 1%`, pooled CP95 `<= 1%`) that admitted configs with 1-2 `select` false positives; the gate was tightened to `k = 0` before any locked-split result was inspected.
+5. **Locked tests once.** `locked_ood_test`, RAID `test`, `paraphrase_test`, the wrong-genre matrix, and the Gemini set are scored once, for the single selected config (`results/calibration_selection.json`).
+6. **Limits.** `val_cal` is RAID, in-distribution for the RAID-trained Transformer, and has no paraphrases and no `student_l2` AI text, so the recall objective favors RoBERTa-heavy rules and cannot see paraphrase robustness.
+
+**Fisher rule.** `p_comb` ranks the Fisher statistic `-2(log p_Z + log p_T)` (equivalently the product `p_Z * p_T`) among `cal_fit` humans. Per-family ranks are recomputed in the bag `cal_fit U {x}` for every query (full conformal), so `p_comb` is exact given a fixed standardizer (the length standardizers are fit on `cal_fit` and frozen). `decide_verdict` receives the real `p_z`, `p_t`, and `p_comb`: `p_comb <= alpha` alone gives `AI-generated` (reason `fisher_combined`, or `fisher_combined_short` on 150-299 words); `No strong AI signal` still needs each family's p `> 0.20`; edit support uses the per-family ps; everything else is `Inconclusive`.
+
+**Robust length standardizer.** `LengthCovariateStandardizer.fit(..., robust=True)` uses a Theil-Sen location line and one MAD scale. The OLS location plus log-abs-residual scale model shrinks sigma with length on the Transformer's tight-bulk, heavy-upper-tail human logits, so one long human outlier becomes a residual no short AI text can exceed at `k = 0`.
+
+**Temperature scaling** is a monotone transform of the logit and cannot change any conformal p-value; it is kept only for NLL/ECE reporting.
+
+**Joint confidence.** Three strata each certified at one-sided 95% give joint confidence `>= 85%` (Bonferroni; `~86%` if the strata are independent). `cp_bonferroni_3strata_upper` (one-sided `1 - 0.05/3`) gives 95% joint coverage.
+
+**Genre at inference.** The user picks the genre; there is no router. `MondrianConformalCalibrator.p_value` takes `stratum` as a required keyword, and the wrong-genre matrix reports FPR / recall for every (true, picked) pair.
+
+**v0.8.0 outcome.** The protocol selected `fisher / lastde_inst / covariate_ols` (the single Fisher p-value replaces the section 3 AND rule for `AI-generated`; the other outputs keep their thresholds). On the locked splits it flags `1` human per stratum (CP95 `1.54%`, `1.21%`, `1.31%`), so no stratum passes the `<= 1.0%` ship gate and every stratum would return `Inconclusive` in the web app until a larger `select` / locked pool or a stricter rule is validated on new held-out data. Re-choosing a config now would reuse the locked split for selection.

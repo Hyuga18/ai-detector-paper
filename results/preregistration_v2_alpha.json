@@ -1,0 +1,163 @@
+{
+  "config": "fisher|lastde_inst|covariate_ols refit on full >=150w cal",
+  "n_cal_full_by_stratum": {
+    "academic_stem": 749,
+    "student_l2": 976,
+    "general": 900
+  },
+  "n_locked_v2_150plus_by_stratum": {
+    "academic_stem": 660,
+    "student_l2": 547,
+    "general": 650
+  },
+  "pass_rule": "CP95 upper <= 1.0% per stratum; P(pass) computed with false positives ~ Binomial(n, alpha)",
+  "min_pass_probability": 0.8,
+  "alpha_short_rule": "alpha_short = min(alpha, 0.002)",
+  "rows": [
+    {
+      "alpha": 0.0015,
+      "reachable_at_k0": true,
+      "max_k_passing_by_stratum": {
+        "academic_stem": 2,
+        "student_l2": 1,
+        "general": 2
+      },
+      "p_pass_by_stratum": {
+        "academic_stem": 0.9217,
+        "student_l2": 0.8015,
+        "general": 0.9244
+      },
+      "val_cal_ai_recall_150plus": 0.6415,
+      "eligible": true,
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "select_era": {
+        "select_human_fp": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 0,
+          "n": 265,
+          "rate": 0.0,
+          "cp_95_upper": 0.0112
+        }
+      }
+    },
+    {
+      "alpha": 0.002,
+      "reachable_at_k0": true,
+      "max_k_passing_by_stratum": {
+        "academic_stem": 2,
+        "student_l2": 1,
+        "general": 2
+      },
+      "p_pass_by_stratum": {
+        "academic_stem": 0.8526,
+        "student_l2": 0.7012,
+        "general": 0.8573
+      },
+      "val_cal_ai_recall_150plus": 0.6415,
+      "eligible": false,
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "select_era": {
+        "select_human_fp": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 173,
+          "n": 265,
+          "rate": 0.6528,
+          "cp_95_upper": 0.7014
+        }
+      }
+    },
+    {
+      "alpha": 0.003,
+      "reachable_at_k0": true,
+      "max_k_passing_by_stratum": {
+        "academic_stem": 2,
+        "student_l2": 1,
+        "general": 2
+      },
+      "p_pass_by_stratum": {
+        "academic_stem": 0.6821,
+        "student_l2": 0.5115,
+        "general": 0.6902
+      },
+      "val_cal_ai_recall_150plus": 0.6415,
+      "eligible": false,
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "select_era": {
+        "select_human_fp": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 173,
+          "n": 265,
+          "rate": 0.6528,
+          "cp_95_upper": 0.7014
+        }
+      }
+    },
+    {
+      "alpha": 0.005,
+      "reachable_at_k0": true,
+      "max_k_passing_by_stratum": {
+        "academic_stem": 2,
+        "student_l2": 1,
+        "general": 2
+      },
+      "p_pass_by_stratum": {
+        "academic_stem": 0.3588,
+        "student_l2": 0.2416,
+        "general": 0.3689
+      },
+      "val_cal_ai_recall_150plus": 0.6528,
+      "eligible": false,
+      "val_cal_human_fpr_150plus": {
+        "k": 0,
+        "n": 281,
+        "rate": 0.0,
+        "cp_95_upper": 0.0106
+      },
+      "select_era": {
+        "select_human_fp": {
+          "k": 0,
+          "n": 884,
+          "rate": 0.0,
+          "cp_95_upper": 0.0034
+        },
+        "val_cal_ai_recall_150plus": {
+          "k": 174,
+          "n": 265,
+          "rate": 0.6566,
+          "cp_95_upper": 0.705
+        }
+      }
+    }
+  ],
+  "chosen_alpha": 0.0015
+}

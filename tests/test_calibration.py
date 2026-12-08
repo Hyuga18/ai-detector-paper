@@ -115,6 +115,30 @@ class TestLengthCovariateStandardizer(unittest.TestCase):
         restored = cal.LengthCovariateStandardizer.from_dict(std.to_dict())
         self.assertAlmostEqual(restored.transform_one(1.23, 250), std.transform_one(1.23, 250), places=12)
 
+    def test_robust_fit_stops_one_skewed_tail_outlier_from_blocking_short_text_k0(self) -> None:
+        # Mimics distilroberta human logits: tight bulk, heavy upper tail in short docs, one outlier near 300w.
+        rng = np.random.default_rng(13)
+        n = 600
+        wc = rng.integers(150, 1200, size=n)
+        scores = rng.normal(-5.0, 0.4, size=n)
+        tail = (wc < 300) & (rng.random(n) < 0.25)
+        scores[tail] = rng.uniform(-3.0, 4.0, size=int(tail.sum()))
+        scores[int(np.argmax(wc * (wc < 299)))] = 5.0
+        # An AI doc at 150 words scoring above every human raw score.
+        ai_score, ai_wc = 6.0, 150
+
+        ols = cal.LengthCovariateStandardizer.fit(scores, wc)
+        self.assertGreater(ols.transform(scores, wc).max(), ols.transform_one(ai_score, ai_wc))  # the blow-up
+
+        rob = cal.LengthCovariateStandardizer.fit(scores, wc, robust=True)
+        self.assertLess(rob.transform(scores, wc).max(), rob.transform_one(ai_score, ai_wc))
+        restored = cal.LengthCovariateStandardizer.from_dict(rob.to_dict())
+        self.assertAlmostEqual(restored.transform_one(1.0, 400), rob.transform_one(1.0, 400), places=12)
+
+        calib = cal.MondrianConformalCalibrator.from_records(scores, ["general"] * n, wc, robust=True)
+        p = calib.p_value(ai_score, stratum="general", word_count=ai_wc, mode="stratum_covariate")
+        self.assertAlmostEqual(p.p_value, 1.0 / (n + 1), places=12)
+
     def test_handles_degenerate_constant_lengths_or_scores_and_rejects_bad_inputs(self) -> None:
         const_len = cal.LengthCovariateStandardizer.fit(np.array([1.0, 2.0, 3.0, 4.0]), [200, 200, 200, 200])
         self.assertEqual(const_len.a1, 0.0)
@@ -131,6 +155,33 @@ class TestLengthCovariateStandardizer(unittest.TestCase):
             cal.LengthCovariateStandardizer.fit(np.array([1.0, 2.0]), [0, 200])
         with self.assertRaises(ValueError):
             cal.LengthCovariateStandardizer.fit(np.array([1.0, math.nan]), [200, 300])
+
+
+class TestFisherCombinedConformal(unittest.TestCase):
+    def test_combined_p_value_is_valid_under_exchangeable_null(self) -> None:
+        rng = np.random.default_rng(13)
+        n, trials = 40, 4000
+        hits_10 = hits_05 = 0
+        for _ in range(trials):
+            z = rng.normal(size=n + 1)
+            t = 0.6 * z + 0.8 * rng.normal(size=n + 1)  # correlated families, like real detectors
+            comb = cal.FisherCombinedConformal({"general": (z[:n], t[:n])})
+            p = comb.p_value(float(z[n]), float(t[n]), stratum="general")
+            hits_10 += p <= 0.10
+            hits_05 += p <= 0.05
+        self.assertLessEqual(hits_10 / trials, 0.10 + 0.015)
+        self.assertLessEqual(hits_05 / trials, 0.05 + 0.011)
+        self.assertGreater(hits_10 / trials, 0.10 - 0.03)
+
+    def test_extreme_point_gets_minimum_p_and_stratum_is_required(self) -> None:
+        z = np.linspace(-1.0, 1.0, 9)
+        comb = cal.FisherCombinedConformal({"general": (z, z[::-1].copy())})
+        self.assertAlmostEqual(comb.p_value(5.0, 5.0, stratum="general"), 0.1, places=12)
+        self.assertAlmostEqual(comb.p_value(-5.0, -5.0, stratum="general"), 1.0, places=12)
+        with self.assertRaises(ValueError):
+            comb.p_value(0.0, 0.0, stratum="academic_stem")
+        with self.assertRaises(TypeError):
+            comb.p_value(0.0, 0.0)  # type: ignore[call-arg]
 
 
 class TestMondrianConformalCalibrator(unittest.TestCase):
@@ -194,8 +245,8 @@ class TestMondrianConformalCalibrator(unittest.TestCase):
             self.assertGreater(r_cov.p_value, 0.001)
 
         # Global modes pool all 2,625 >= 150-word docs.
-        r_graw = calib.p_value(20.0, mode="global_raw")
-        r_gcov = calib.p_value(20.0, word_count=250, mode="global_covariate")
+        r_graw = calib.p_value(20.0, stratum="general", mode="global_raw")
+        r_gcov = calib.p_value(20.0, stratum="general", word_count=250, mode="global_covariate")
         self.assertEqual(r_graw.n_cal, n_acad + n_ell + n_gen)
         self.assertEqual(r_gcov.n_cal, n_acad + n_ell + n_gen)
         self.assertEqual(r_graw.bucket, "global_raw")
@@ -235,6 +286,11 @@ class TestMondrianConformalCalibrator(unittest.TestCase):
             calib.p_value(0.2, stratum="general", word_count=0, mode="stratum_covariate")
         with self.assertRaises(ValueError):
             calib.p_value(0.2, stratum="general", word_count=250, mode="bogus")  # type: ignore[arg-type]
+        # The user-picked genre is a required argument: no default may silently pick a stratum.
+        with self.assertRaises(TypeError):
+            calib.p_value(0.2, word_count=250)  # type: ignore[call-arg]
+        with self.assertRaises(ValueError):
+            calib.p_value(0.2, stratum=None, word_count=250)
 
 
 class TestSupportAndPreScoringGates(unittest.TestCase):
@@ -454,6 +510,28 @@ class TestFourOutputDecisionRules(unittest.TestCase):
         self.assertEqual(r_clean.verdict, cal.VERDICT_NO_STRONG_SIGNAL)
         self.assertNotIn("Human", r_clean.verdict)
 
+    def test_fisher_p_comb_drives_ai_verdict_but_not_no_signal(self) -> None:
+        long_320, short_200 = _make_english_prose(320), _make_english_prose(200)
+        # p_comb alone decides AI-generated, even when one family is far from its own alpha.
+        r = cal.decide_verdict(long_320, p_z=0.03, p_t=0.40, p_comb=0.005)
+        self.assertEqual(r.verdict, cal.VERDICT_AI_GENERATED)
+        self.assertEqual(r.reason, "fisher_combined")
+        self.assertEqual((r.p_z, r.p_t, r.p_comb), (0.03, 0.40, 0.005))
+        r_short = cal.decide_verdict(short_200, p_z=0.03, p_t=0.40, p_comb=0.003)
+        self.assertEqual(r_short.verdict, cal.VERDICT_INCONCLUSIVE)
+        self.assertEqual(cal.decide_verdict(short_200, p_z=0.03, p_t=0.4, p_comb=0.002).reason, "fisher_combined_short")
+        # No strong AI signal still needs each family's own p > 0.20 (p_comb > 0.20 is not enough).
+        self.assertEqual(
+            cal.decide_verdict(long_320, p_z=0.06, p_t=0.99, p_comb=0.23).verdict, cal.VERDICT_INCONCLUSIVE
+        )
+        self.assertEqual(
+            cal.decide_verdict(long_320, p_z=0.25, p_t=0.99, p_comb=0.30).verdict, cal.VERDICT_NO_STRONG_SIGNAL
+        )
+        # Edit support uses the per-family p-values, not p_comb.
+        r_edit = cal.decide_verdict(long_320, p_z=0.10, p_t=0.30, p_e=0.001, p_comb=0.01)
+        self.assertEqual(r_edit.verdict, cal.VERDICT_INCONCLUSIVE)
+        self.assertIsNone(cal.decide_verdict(long_320, p_z=0.5, p_t=0.5).p_comb)
+
     def test_hygiene_integrity_notice_is_decoupled_from_verdict(self) -> None:
         base = _make_english_prose(320)
         # Heavy Cyrillic homoglyph + zero-width obfuscation must still pass Step 1 after Step 0 hygiene.
@@ -467,6 +545,112 @@ class TestFourOutputDecisionRules(unittest.TestCase):
         self.assertTrue(r.integrity_notice)
         self.assertEqual(r.integrity_message, "Hidden or substituted characters found")
         self.assertEqual(r.verdict, cal.VERDICT_NO_STRONG_SIGNAL)
+
+
+def _synthetic_inputs():
+    rng = np.random.default_rng(13)
+    cal_rows = []
+    for st in cal.STRATA:
+        for sp, n_sp in (("cal", 30), ("locked_ood_test", 18)):
+            for i in range(n_sp):
+                wc = 120 if i % 6 == 0 else (220 if i % 2 == 0 else 340)
+                row = {
+                    "id": f"{st}:{sp}:{i}",
+                    "stratum": st,
+                    "domain": (
+                        "pubmed_biomed"
+                        if st == "academic_stem"
+                        else ("ellipse_ell" if st == "student_l2" else "news")
+                    ),
+                    "group_id": f"{st}_g_{i % 6}",
+                    "split": sp,
+                    "clean_text": _make_english_prose(wc),
+                    "word_count": wc,
+                    "length_bin": cal.length_bin_for_words(wc),
+                    "hygiene_notice": False,
+                    "hygiene_anomaly_count": 0,
+                }
+                if st == "student_l2":
+                    row["proficiency_overall"] = [2.5, 3.0, 4.0][i % 3]
+                cal_rows.append(row)
+
+    raid_rows = []
+    for sp, n_sp, atk in (
+        ("train", 16, "none"),
+        ("val_cal", 24, "none"),
+        ("test", 24, "none"),
+        ("test", 12, "whitespace"),
+    ):
+        for i in range(n_sp):
+            y = i % 2
+            wc = 120 if i % 6 == 0 else (210 if i % 2 == 0 else 330)
+            dom = "abstracts" if i % 3 == 0 else "news"
+            raid_rows.append(
+                {
+                    "id": f"raid:{sp}:{atk}:{i}",
+                    "source_id": f"src:{sp}:{atk}:{i}",
+                    "domain": dom,
+                    "stratum": ec.map_raid_domain_to_stratum(dom),
+                    "split": sp,
+                    "attack": atk,
+                    "y": y,
+                    "clean_text": _make_english_prose(wc),
+                    "word_count": wc,
+                    "length_bin": cal.length_bin_for_words(wc),
+                    "hygiene_notice": False,
+                    "hygiene_anomaly_count": 0,
+                }
+            )
+
+    # Paraphrase test mirrors the real confound: human only in abstracts+reviews, AI across 4 domains.
+    para_specs = [
+        ("abstracts", 0, 8),
+        ("abstracts", 1, 6),
+        ("reviews", 0, 8),
+        ("reviews", 1, 6),
+        ("news", 1, 6),
+        ("wiki", 1, 6),
+    ]
+    p_idx = 0
+    for dom, y, cnt in para_specs:
+        for j in range(cnt):
+            wc = 220 if j % 2 == 0 else 340
+            raid_rows.append(
+                {
+                    "id": f"raid:para:{p_idx}",
+                    "source_id": f"src:para:{p_idx}",
+                    "domain": dom,
+                    "stratum": ec.map_raid_domain_to_stratum(dom),
+                    "split": "paraphrase_test",
+                    "attack": "paraphrase",
+                    "y": y,
+                    "clean_text": _make_english_prose(wc),
+                    "word_count": wc,
+                    "length_bin": cal.length_bin_for_words(wc),
+                    "hygiene_notice": False,
+                    "hygiene_anomaly_count": 0,
+                }
+            )
+            p_idx += 1
+
+    cal_df = pd.DataFrame(cal_rows)
+    raid_df = pd.DataFrame(raid_rows)
+    all_ids = cal_df["id"].tolist() + raid_df["id"].tolist()
+    y_all = np.array([0] * len(cal_df) + raid_df["y"].tolist(), dtype=np.int64)
+
+    zs_data: dict[str, object] = {"id": all_ids}
+    for col in zs.SCORE_COLS:
+        zs_data[col] = rng.normal(0.0, 1.0, size=len(all_ids)) + 3.0 * y_all
+    zs_df = pd.DataFrame(zs_data)
+    rob_df = pd.DataFrame(
+        {"id": all_ids, "logit_margin": rng.normal(-1.0, 1.0, size=len(all_ids)) + 4.0 * y_all}
+    )
+    embeddings = rng.normal(0.0, 1.0, size=(len(all_ids), 24)).astype(np.float32)
+    ft_embeddings = embeddings.copy()
+    # Simulate a fine-tuned classifier pushing AI representations off the human manifold.
+    ft_embeddings[y_all == 1, 10:] += 8.0
+
+    return cal_df, raid_df, zs_df, rob_df, embeddings, ft_embeddings
 
 
 class TestEvalCalibrationHarness(unittest.TestCase):
@@ -508,108 +692,7 @@ class TestEvalCalibrationHarness(unittest.TestCase):
                 ec.load_v1_datasets(cal_p, raid_p)
 
     def test_run_ablations_end_to_end_synthetic_matches_frozen_spec(self) -> None:
-        rng = np.random.default_rng(13)
-        cal_rows = []
-        for st in cal.STRATA:
-            for sp, n_sp in (("cal", 30), ("locked_ood_test", 18)):
-                for i in range(n_sp):
-                    wc = 120 if i % 6 == 0 else (220 if i % 2 == 0 else 340)
-                    row = {
-                        "id": f"{st}:{sp}:{i}",
-                        "stratum": st,
-                        "domain": (
-                            "pubmed_biomed"
-                            if st == "academic_stem"
-                            else ("ellipse_ell" if st == "student_l2" else "news")
-                        ),
-                        "group_id": f"{st}_g_{i % 6}",
-                        "split": sp,
-                        "clean_text": _make_english_prose(wc),
-                        "word_count": wc,
-                        "length_bin": cal.length_bin_for_words(wc),
-                        "hygiene_notice": False,
-                        "hygiene_anomaly_count": 0,
-                    }
-                    if st == "student_l2":
-                        row["proficiency_overall"] = [2.5, 3.0, 4.0][i % 3]
-                    cal_rows.append(row)
-
-        raid_rows = []
-        for sp, n_sp, atk in (
-            ("train", 16, "none"),
-            ("val_cal", 24, "none"),
-            ("test", 24, "none"),
-            ("test", 12, "whitespace"),
-        ):
-            for i in range(n_sp):
-                y = i % 2
-                wc = 120 if i % 6 == 0 else (210 if i % 2 == 0 else 330)
-                dom = "abstracts" if i % 3 == 0 else "news"
-                raid_rows.append(
-                    {
-                        "id": f"raid:{sp}:{atk}:{i}",
-                        "source_id": f"src:{sp}:{atk}:{i}",
-                        "domain": dom,
-                        "stratum": ec.map_raid_domain_to_stratum(dom),
-                        "split": sp,
-                        "attack": atk,
-                        "y": y,
-                        "clean_text": _make_english_prose(wc),
-                        "word_count": wc,
-                        "length_bin": cal.length_bin_for_words(wc),
-                        "hygiene_notice": False,
-                        "hygiene_anomaly_count": 0,
-                    }
-                )
-
-        # Paraphrase test mirrors the real confound: human only in abstracts+reviews, AI across 4 domains.
-        para_specs = [
-            ("abstracts", 0, 8),
-            ("abstracts", 1, 6),
-            ("reviews", 0, 8),
-            ("reviews", 1, 6),
-            ("news", 1, 6),
-            ("wiki", 1, 6),
-        ]
-        p_idx = 0
-        for dom, y, cnt in para_specs:
-            for j in range(cnt):
-                wc = 220 if j % 2 == 0 else 340
-                raid_rows.append(
-                    {
-                        "id": f"raid:para:{p_idx}",
-                        "source_id": f"src:para:{p_idx}",
-                        "domain": dom,
-                        "stratum": ec.map_raid_domain_to_stratum(dom),
-                        "split": "paraphrase_test",
-                        "attack": "paraphrase",
-                        "y": y,
-                        "clean_text": _make_english_prose(wc),
-                        "word_count": wc,
-                        "length_bin": cal.length_bin_for_words(wc),
-                        "hygiene_notice": False,
-                        "hygiene_anomaly_count": 0,
-                    }
-                )
-                p_idx += 1
-
-        cal_df = pd.DataFrame(cal_rows)
-        raid_df = pd.DataFrame(raid_rows)
-        all_ids = cal_df["id"].tolist() + raid_df["id"].tolist()
-        y_all = np.array([0] * len(cal_df) + raid_df["y"].tolist(), dtype=np.int64)
-
-        zs_data: dict[str, object] = {"id": all_ids}
-        for col in zs.SCORE_COLS:
-            zs_data[col] = rng.normal(0.0, 1.0, size=len(all_ids)) + 3.0 * y_all
-        zs_df = pd.DataFrame(zs_data)
-        rob_df = pd.DataFrame(
-            {"id": all_ids, "logit_margin": rng.normal(-1.0, 1.0, size=len(all_ids)) + 4.0 * y_all}
-        )
-        embeddings = rng.normal(0.0, 1.0, size=(len(all_ids), 24)).astype(np.float32)
-        ft_embeddings = embeddings.copy()
-        # Simulate a fine-tuned classifier pushing AI representations off the human manifold.
-        ft_embeddings[y_all == 1, 10:] += 8.0
-
+        cal_df, raid_df, zs_df, rob_df, embeddings, ft_embeddings = _synthetic_inputs()
         report = ec.run_ablations(
             cal_df,
             raid_df,
@@ -670,6 +753,21 @@ class TestEvalCalibrationHarness(unittest.TestCase):
         self.assertIn("roberta_calibration_tail_diagnostic", report["length_covariate_models"])
         self.assertIn("ai_150plus_by_domain", ft_comp["raid_test_clean_150plus_ood_flag_rate_by_class"])
 
+    def test_pipeline_passes_family_p_values_plus_p_comb(self) -> None:
+        s = np.linspace(0.0, 1.0, 300)
+        calib = cal.MondrianConformalCalibrator.from_records(s, ["general"] * 300, [320] * 300)
+        comb = cal.FisherCombinedConformal({"general": (s, s.copy())})
+        df = pd.DataFrame([{"id": "d", "stratum": "general", "clean_text": _make_english_prose(320), "word_count": 320}])
+        # p_Z ~ 0.06 and p_T = 1.0 give p_comb ~ 0.25 > 0.20: must stay Inconclusive, not No strong AI signal.
+        _, v = ec.evaluate_cross_family_pipeline(
+            df, np.array([0.94]), np.array([-1.0]), calib, calib, mode="stratum_raw", combined=comb
+        )
+        self.assertEqual(v, [cal.VERDICT_INCONCLUSIVE])
+        _, v_ai = ec.evaluate_cross_family_pipeline(
+            df, np.array([5.0]), np.array([5.0]), calib, calib, mode="stratum_raw", combined=comb
+        )
+        self.assertEqual(v_ai, [cal.VERDICT_AI_GENERATED])
+
     def test_evaluate_single_family_and_word_count_mismatch_safety(self) -> None:
         calib = cal.MondrianConformalCalibrator.from_records(
             scores=np.linspace(-2.0, 2.0, 300),
@@ -703,6 +801,179 @@ class TestEvalCalibrationHarness(unittest.TestCase):
             df, scores, scores, calib, calib, mode="stratum_raw", apply_length_gate=False
         )
         self.assertEqual(v_nogate, [cal.VERDICT_AI_GENERATED, cal.VERDICT_AI_GENERATED])
+
+
+
+class TestShipGatePower(unittest.TestCase):
+    def test_max_k_matches_spec_sample_sizes(self) -> None:
+        # Spec section 1: CP95 <= 1% needs n >= 299 at 0 FP, 473 at 1 FP, 628 at 2 FP.
+        self.assertEqual(ec.max_k_passing_cp95(298), -1)
+        self.assertEqual(ec.max_k_passing_cp95(299), 0)
+        self.assertEqual(ec.max_k_passing_cp95(472), 0)
+        self.assertEqual(ec.max_k_passing_cp95(473), 1)
+        self.assertEqual(ec.max_k_passing_cp95(628), 2)
+
+    def test_pass_probability_is_binomial_cdf_at_max_k(self) -> None:
+        from scipy.stats import binom
+
+        self.assertAlmostEqual(ec.ship_gate_pass_probability(600, 0.002), float(binom.cdf(1, 600, 0.002)), places=12)
+        self.assertEqual(ec.ship_gate_pass_probability(200, 0.001), 0.0)
+        self.assertGreater(ec.ship_gate_pass_probability(628, 0.0015), 0.9)
+
+
+class TestPreregistrationHelpers(unittest.TestCase):
+    def test_fit_fisher_config_flags_extreme_docs_only(self) -> None:
+        cal_df, raid_df, zs_df, rob_df, embeddings, _ = _synthetic_inputs()
+        fit_df = cal_df[(cal_df["split"] == "cal") & (cal_df["word_count"] >= 150)].reset_index(drop=True)
+        ids = cal_df["id"].tolist() + raid_df["id"].tolist()
+        idx = {d: i for i, d in enumerate(ids)}
+        zs_i, rob_i = zs_df.set_index("id"), rob_df.set_index("id")
+
+        def arrays(df):
+            return (
+                zs_i.loc[df["id"], "lastde_inst"].to_numpy(),
+                rob_i.loc[df["id"], "logit_margin"].to_numpy(),
+                embeddings[[idx[i] for i in df["id"]]],
+            )
+
+        score = ec.fit_fisher_config(fit_df, *arrays(fit_df))
+        doc = fit_df.iloc[[0]].reset_index(drop=True)
+        sz, st, emb = arrays(doc)
+        self.assertNotEqual(score(doc, sz, st, emb)[0], cal.VERDICT_AI_GENERATED)
+        loose = cal.DecisionConfig(alpha_ai=0.05, alpha_short=0.05)  # 25 cal docs per stratum: min p = 1/26
+        self.assertEqual(score(doc, sz + 100.0, st + 100.0, emb, loose)[0], cal.VERDICT_AI_GENERATED)
+
+    def test_alpha_table_rule_picks_highest_recall_with_power(self) -> None:
+        rows = ec.preregistration_alpha_rows(
+            alphas=(0.0015, 0.002, 0.005),
+            n_cal={"a": 749, "b": 976},
+            n_locked={"a": 650, "b": 640},
+            recall={0.0015: 0.60, 0.002: 0.62, 0.005: 0.66},
+        )
+        by_a = {r["alpha"]: r for r in rows}
+        self.assertTrue(by_a[0.0015]["eligible"])
+        self.assertFalse(by_a[0.005]["eligible"])
+        self.assertEqual(ec.choose_preregistered_alpha(rows), 0.002 if by_a[0.002]["eligible"] else 0.0015)
+        self.assertIsNone(ec.choose_preregistered_alpha([{**r, "eligible": False} for r in rows]))
+        # alpha below 1/(n_cal + 1) is unreachable at k = 0 and never eligible.
+        tiny = ec.preregistration_alpha_rows(alphas=(0.001,), n_cal={"a": 749}, n_locked={"a": 650}, recall={0.001: 0.9})
+        self.assertFalse(tiny[0]["reachable_at_k0"])
+        self.assertFalse(tiny[0]["eligible"])
+
+
+class TestLockedV2Summary(unittest.TestCase):
+    def test_stratum_pass_rule_flagged_ids_and_bands(self) -> None:
+        n = 650
+        df = pd.DataFrame({
+            "id": [f"d{i}" for i in range(n)],
+            "stratum": ["general"] * n,
+            "source": ["s"] * n,
+            "domain": ["wiki"] * n,
+            "word_count": [200] * n,
+            "proficiency_overall": [None] * n,
+        })
+        two = [cal.VERDICT_AI_GENERATED] * 2 + [cal.VERDICT_NO_STRONG_SIGNAL] * (n - 2)
+        three = [cal.VERDICT_AI_GENERATED] * 3 + [cal.VERDICT_NO_STRONG_SIGNAL] * (n - 3)
+        s2 = ec.locked_v2_stratum_summary(df, two)["general"]
+        s3 = ec.locked_v2_stratum_summary(df, three)["general"]
+        self.assertTrue(s2["pass"])
+        self.assertFalse(s3["pass"])
+        self.assertEqual(s2["human_fpr"]["k"], 2)
+        self.assertEqual(s2["max_k_passing"], 2)
+        self.assertEqual([f["id"] for f in s2["flagged"]], ["d0", "d1"])
+        self.assertEqual(set(s2["flagged"][0]), {"id", "source", "domain"})
+        self.assertGreater(s2["cp_bonferroni_3strata_upper"], s2["human_fpr"]["cp_95_upper"])
+        self.assertEqual(ec.proficiency_band(2.5), "low (<= 2.5)")
+        self.assertEqual(ec.proficiency_band("3.5"), "mid (3.0-3.5)")
+        self.assertEqual(ec.proficiency_band(4.0), "high (>= 4.0)")
+
+
+class TestSelectionProtocol(unittest.TestCase):
+    def test_cal_fit_select_split_is_group_disjoint_per_stratum_and_deterministic(self) -> None:
+        cal_df = _synthetic_inputs()[0]
+        cal_human = cal_df[(cal_df["split"] == "cal") & (cal_df["word_count"] >= 150)].reset_index(drop=True)
+        fit_df, sel_df = ec.split_cal_fit_select(cal_human)
+        self.assertEqual(len(fit_df) + len(sel_df), len(cal_human))
+        self.assertFalse(set(fit_df["id"]) & set(sel_df["id"]))
+        for st in cal.STRATA:
+            g_fit = set(fit_df.loc[fit_df["stratum"] == st, "group_id"])
+            g_sel = set(sel_df.loc[sel_df["stratum"] == st, "group_id"])
+            self.assertTrue(g_fit and g_sel)
+            self.assertFalse(g_fit & g_sel)
+        fit2, sel2 = ec.split_cal_fit_select(cal_human)
+        self.assertEqual(fit_df["id"].tolist(), fit2["id"].tolist())
+        self.assertEqual(sel_df["id"].tolist(), sel2["id"].tolist())
+
+    def _run(self, zs_df, rob_df, gem_df=None):
+        cal_df, raid_df, _, _, embeddings, _ = _synthetic_inputs()
+        if gem_df is not None:
+            embeddings = np.vstack([embeddings, np.zeros((len(gem_df), embeddings.shape[1]), dtype=np.float32)])
+        return ec.run_selection_protocol(
+            cal_df, raid_df, zs_df, rob_df, embeddings, scale="0.5b", gem_df=gem_df, n_boot=50
+        )
+
+    def test_selection_never_reads_locked_test_splits(self) -> None:
+        cal_df, raid_df, zs_df, rob_df, _, _ = _synthetic_inputs()
+        base = self._run(zs_df, rob_df)
+        # Make every locked human look maximally AI and every RAID test AI look human: selection must not move.
+        locked_ids = set(cal_df.loc[cal_df["split"] == "locked_ood_test", "id"])
+        locked_ids |= set(raid_df.loc[raid_df["split"].isin(["test", "paraphrase_test"]), "id"])
+        zs2, rob2 = zs_df.copy(), rob_df.copy()
+        m = zs2["id"].isin(locked_ids).to_numpy()
+        for col in zs.SCORE_COLS:
+            zs2.loc[m, col] = 50.0
+        rob2.loc[m, "logit_margin"] = 50.0
+        moved = self._run(zs2, rob2)
+        self.assertEqual(base["final_config"], moved["final_config"])
+        self.assertEqual(base["selection"]["candidates"], moved["selection"]["candidates"])
+        self.assertNotEqual(base["final_locked_test"], moved["final_locked_test"])
+
+    def test_report_has_final_config_wrong_genre_matrix_alpha_sweep_and_k0_check(self) -> None:
+        _, _, zs_df, rob_df, _, _ = _synthetic_inputs()
+        rep = self._run(zs_df, rob_df)
+        json.dumps(rep, allow_nan=False)
+        self.assertIn(rep["final_config"]["combo"], ec.SELECTION_COMBOS)
+        self.assertIsInstance(rep["winner_passed_gate"], bool)
+        self.assertIn(rep["final_config"]["mode"], ec.SELECTION_MODES)
+        labels = [c["label"] for c in rep["selection"]["candidates"]]
+        self.assertIn("and|binoculars|covariate_ols", labels)
+        self.assertIn("fisher|binoculars|zs_covariate_robust", labels)
+        wg = rep["wrong_genre"]["locked_human_150plus"]
+        for true_st in cal.STRATA:
+            for picked in cal.STRATA:
+                self.assertIn("cp_95_upper", wg[true_st][picked]["human_fpr"])
+        self.assertIn("raid_test_clean_ai_150plus", rep["wrong_genre"])
+        self.assertEqual([r["alpha"] for r in rep["alpha_sweep_select"]], list(ec.ALPHA_SWEEP))
+        for st in cal.STRATA:
+            k0 = rep["cal_fit_k0_reachability"][st]
+            self.assertIn("n_cal_fit", k0)
+            self.assertIn("alpha_short_reachable_at_k0", k0)
+        for st in cal.STRATA:
+            self.assertIn("cp_bonferroni_3strata_upper", rep["final_locked_test"]["locked_ood_test_150plus_by_stratum"][st])
+        self.assertIsNone(rep["gemini_eval"])
+
+    def test_gemini_rows_get_per_stratum_recall_and_polished_flag_rate(self) -> None:
+        _, _, zs_df, rob_df, _, _ = _synthetic_inputs()
+        rows = []
+        for i in range(8):
+            cell = ["ellipse_plain", "ellipse_ell_style", "academic_abstract", "ellipse_polished_human"][i % 4]
+            rows.append({
+                "id": f"gem:{i}", "cell": cell,
+                "label": "ai_polished_human" if cell == "ellipse_polished_human" else "ai_generated",
+                "stratum": "academic_stem" if cell == "academic_abstract" else "student_l2",
+                "clean_text": _make_english_prose(320), "word_count": 320,
+                "source_human_id": f"h{i}", "domain": "x",
+            })
+        gem_df = pd.DataFrame(rows)
+        zs_g = pd.DataFrame({"id": gem_df["id"], **{c: 9.0 for c in zs.SCORE_COLS}})
+        rob_g = pd.DataFrame({"id": gem_df["id"], "logit_margin": 9.0})
+        rep = self._run(pd.concat([zs_df, zs_g], ignore_index=True), pd.concat([rob_df, rob_g], ignore_index=True), gem_df)
+        g = rep["gemini_eval"]
+        self.assertIn("student_l2", g["ai_generated_recall_by_stratum"])
+        self.assertIn("academic_stem", g["ai_generated_recall_by_stratum"])
+        self.assertIn("ellipse_polished_human", g["by_cell"])
+        self.assertIn("ai_polished_human_flag_rate", g)
+        self.assertIn("gemini_ai_generated", rep["wrong_genre"])
 
 
 if __name__ == "__main__":

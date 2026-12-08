@@ -12,6 +12,125 @@ An open-source research codebase for studying commercial AI-writing detection as
 
 All 95% confidence intervals below come from paired `source_id`-grouped bootstrap resampling (`2,000` resamples, `seed = 13`, cached scores only, `results/validity_bootstrap_ci.json` and `results/formatting_probe.json`).
 
+### Pre-registered result: `locked_v2` (`results/locked_v2_eval.json`, `docs/preregistration_v2.md`)
+
+This is the pre-registered, scored-once result. The plan (`docs/preregistration_v2.md`, SHA-256 `eca7c07f9bc2c851e53f0d920ba8a40f3da25f52521e0ed16a3d68a923474277`) was frozen before any detector saw `data/locked_v2.jsonl` (SHA-256 `5e45f1c85f3ac397ee6ff8db2694e99e0f05b5ba9c10d128c8cf2df0e0d0637c`): configuration **fisher / lastde_inst + distilroberta_v1_clean / covariate_ols**, refit on the full `>= 150`-word `cal` pool (`749` / `976` / `900`), `alpha_ai = alpha_short = 0.0015`, chosen from `select` + `val_cal` and binomial power alone. `locked_v2` holds `1,857` new human documents disjoint from every earlier split; `general` uses sources outside RAID (PG-19, Wikipedia 2022-03, CNN, Reddit TL;DR, Amazon reviews), and the `student_l2` essays are new essays on the 11 prompts of the retired `locked_ood_test`. The old `locked_ood_test` (section 0) is retired as burned.
+
+**All three strata pass the `CP95 <= 1.0%` ship gate** (`1 + 0 + 1` flagged humans, `2 / 1,857` pooled, `0.11%`, CP95 `0.34%`). Joint confidence is `>= 85%` (Bonferroni; `~86%` if strata independent); the Bonferroni column also stays under `1%`. Flagged: one PubMed abstract (`pubmed_u:10694331`) and one Wikipedia lead (`wiki20220301:29538515`). The price is abstention: `29-43%` of human documents end `Inconclusive`, and recall on frontier (Gemini) text is near zero.
+
+| Genre (stratum) | Human FPR `>=150w` | Bonferroni 3-strata upper | Gate | Abstention |
+|---|---:|---:|---|---:|
+| `academic_stem` | 0.15% (1/660, CP95 0.72%) | 0.91% | pass | 42.58% |
+| `student_l2` | 0.00% (0/547, CP95 0.55%) | 0.75% | pass | 29.43% |
+| `general` | 0.15% (1/650, CP95 0.73%) | 0.93% | pass | 42.31% |
+
+#### `locked_v2` human FPR by source
+
+Per-source cells are too small to certify `1%` on their own (130-330 docs). Picking the wrong genre still matters: `student_l2` essays scored as `general` flag `4 / 547` (`0.73%`, CP95 `1.67%`); every other wrong pick flags none but abstains on `63-100%` of documents (`wrong_genre_human` in the JSON).
+
+| Stratum / slice / value | Human FPR | Abstention |
+|---|---:|---:|
+| `academic_stem` / by_source_domain / `arxiv_cs` | 0.00% (0/165, CP95 1.80%) | 47.88% |
+| `academic_stem` / by_source_domain / `arxiv_non_cs` | 0.00% (0/165, CP95 1.80%) | 34.55% |
+| `academic_stem` / by_source_domain / `pubmed_biomed` | 0.30% (1/330, CP95 1.43%) | 43.94% |
+| `academic_stem` / by_length_bin / `150_299` | 0.16% (1/634, CP95 0.75%) | 42.74% |
+| `academic_stem` / by_length_bin / `300_plus` | 0.00% (0/26, CP95 10.88%) | 38.46% |
+| `student_l2` / by_source_domain / `ellipse_ell` | 0.00% (0/547, CP95 0.55%) | 29.43% |
+| `student_l2` / by_proficiency_band / `high (>= 4.0)` | 0.00% (0/83, CP95 3.54%) | 65.06% |
+| `student_l2` / by_proficiency_band / `low (<= 2.5)` | 0.00% (0/164, CP95 1.81%) | 10.98% |
+| `student_l2` / by_proficiency_band / `mid (3.0-3.5)` | 0.00% (0/300, CP95 0.99%) | 29.67% |
+| `student_l2` / by_length_bin / `150_299` | 0.00% (0/141, CP95 2.10%) | 23.40% |
+| `student_l2` / by_length_bin / `300_plus` | 0.00% (0/406, CP95 0.74%) | 31.53% |
+| `general` / by_source_domain / `books` | 0.00% (0/130, CP95 2.28%) | 27.69% |
+| `general` / by_source_domain / `news` | 0.00% (0/130, CP95 2.28%) | 80.77% |
+| `general` / by_source_domain / `reddit` | 0.00% (0/130, CP95 2.28%) | 34.62% |
+| `general` / by_source_domain / `reviews` | 0.00% (0/130, CP95 2.28%) | 7.69% |
+| `general` / by_source_domain / `wiki` | 0.77% (1/130, CP95 3.60%) | 60.77% |
+| `general` / by_length_bin / `150_299` | 0.23% (1/444, CP95 1.06%) | 32.21% |
+| `general` / by_length_bin / `300_plus` | 0.00% (0/206, CP95 1.44%) | 64.08% |
+
+#### Same frozen configuration on the AI test sets (context only)
+
+Recall does not enter the pass/fail call. At `alpha = 0.0015` the clean RAID recall stays near the v0.8.0 run, but Gemini text is almost never flagged; `2 / 49` AI-polished human essays are flagged against `0 / 49` of the same essays unpolished.
+
+| AI test set | AI flagged `>=150w` |
+|---|---:|
+| RAID test clean | 74.42% [67.46%, 80.46%] |
+| RAID paraphrase, matched (`abstracts` + `reviews`) | 30.19% [16.67%, 44.65%] |
+| RAID non-paraphrase attacks | 66.67% (78/117) |
+| Gemini `academic_abstract` | 0 / 50 |
+| Gemini `ellipse_ell_style` | 1 / 50 |
+| Gemini `ellipse_plain` | 0 / 49 |
+| Gemini `ellipse_polished_human` | 2 / 49 |
+
+### 0. Held-out results for the selected configuration (`eval_calibration.py`, `results/calibration_selection.json`)
+
+Every choice below was made on `select` (one third of the `>= 150`-word `cal` pool, group-split per stratum) plus RAID `val_cal`; `locked_ood_test`, RAID `test`, and `paraphrase_test` were scored once, after the choice (protocol: `docs/ad16_calibration_spec.md` section 5). The selected configuration is **fisher / lastde_inst / covariate_ols**: `AI-generated` when one Fisher-combined conformal p-value (`p_comb`) from `lastde_inst` (Qwen2.5-0.5B) and `distilroberta_v1_clean` is small enough, `No strong AI signal` only when each family's own p is `> 0.20`, both length-standardized with the v1 OLS model, thresholded at `alpha_ai = 0.005` (`alpha_short = 0.002` on 150-299 words). It passed the selection gate (0 / 884 `select` humans and 0 / 281 `val_cal` humans flagged) with the highest `val_cal` AI recall of the 26 passing configs (`65.66%`; best AND rule `and / lastde_inst / zs_covariate_ols` reached `34.34%`).
+
+**Headline (locked):** clean RAID AI recall `75.00%` `[68.26%, 81.18%]` (`>= 150` words) and domain-matched paraphrase recall `32.08%` `[18.18%, 46.30%]`, at `1` false positive in each locked human stratum (`3 / 1,056` overall, `0.28%`, CP95 `0.73%`). **No stratum passes the per-stratum `CP95 <= 1.0%` ship gate any more** (`1.54%`, `1.21%`, `1.31%`), and clean RAID humans show `2 / 298` flags (CP95 `2.10%`). The `select` split (250-334 humans per stratum) was too small to see a `~0.3%` FPR; the v0.7.0 "0 / 1,056" result in section 7 came from choosing on the locked split itself. Per-stratum one-sided 95% bounds give joint confidence `>= 85%` across the three strata (Bonferroni; `~86%` if strata independent); the Bonferroni column gives 95% joint coverage.
+
+| Genre (stratum) | `cal_fit` / `select` n | Locked OOD `>=150w` FPR | Bonferroni 3-strata upper | Abstention |
+|---|---:|---:|---:|---:|
+| `academic_stem` | 499 / 250 | 0.33% (1/307, CP95 1.54%) | 1.95% | 40.07% |
+| `student_l2` | 642 / 334 | 0.26% (1/389, CP95 1.21%) | 1.54% | 25.96% |
+| `general` | 600 / 300 | 0.28% (1/360, CP95 1.31%) | 1.67% | 29.17% |
+
+#### Selected configuration: AI recall and human flags on locked RAID tests
+
+| Locked set | AI recall `>=150w` | Human flagged |
+|---|---:|---:|
+| RAID test clean | 75.00% [68.26%, 81.18%] | 0.67% (2/298, CP95 2.10%) |
+| RAID paraphrase, matched (`abstracts` + `reviews`) | 32.08% [18.18%, 46.30%] | 0.00% (0/205, CP95 1.45%) |
+| RAID non-paraphrase attacks | 68.38% (80/117) | 0.00% (0/27, CP95 10.50%) |
+| RAID paraphrase `abstracts` | 42.86% (9/21) | 0.00% (0/117, CP95 2.53%) |
+| RAID paraphrase `books` | 10.00% (3/30) | - |
+| RAID paraphrase `news` | 47.83% (11/23) | - |
+| RAID paraphrase `reddit` | 21.28% (10/47) | - |
+| RAID paraphrase `reviews` | 25.00% (8/32) | 0.00% (0/88, CP95 3.35%) |
+| RAID paraphrase `wiki` | 64.71% (33/51) | - |
+
+#### FPR vs recall over alpha (`select` + `val_cal` only)
+
+`alpha_short` stays at `0.002` so short texts keep the strict `k = 0` rule (`0.0015` is below `1 / (n_cal_fit + 1)` in `academic_stem`, so it flags nothing here; on the full cal pool it becomes reachable). Above `alpha_ai = 0.005` the `select` humans start to be flagged.
+
+| `alpha_ai` | `alpha_short` | `select` human FP | `val_cal` human FP | `val_cal` AI recall `>=150w` |
+|---:|---:|---:|---:|---:|
+| 0.0015 | 0.0015 | 0 / 884 | 0 / 281 | 0.00% (0/265) |
+| 0.002 | 0.002 | 0 / 884 | 0 / 281 | 65.28% (173/265) |
+| 0.003 | 0.002 | 0 / 884 | 0 / 281 | 65.28% (173/265) |
+| 0.005 | 0.002 | 0 / 884 | 0 / 281 | 65.66% (174/265) |
+| 0.01 | 0.002 | 1 / 884 | 0 / 281 | 67.92% (180/265) |
+| 0.02 | 0.002 | 5 / 884 | 0 / 281 | 69.81% (185/265) |
+| 0.05 | 0.002 | 17 / 884 | 0 / 281 | 73.58% (195/265) |
+
+#### Wrong-genre matrix (locked, selected configuration)
+
+The user picks the genre; there is no router. Each locked doc was scored under all three genres. Picking `general` for a `student_l2` essay raises human flags to `4 / 389` (`1.03%`); picking `student_l2` or `academic_stem` for RAID `general` AI text drops recall from `74.17%` to `28.48%` / `3.97%`.
+
+| True genre | Picked genre | Locked human FPR `>=150w` | RAID clean AI recall | Gemini AI recall |
+|---|---|---:|---:|---:|
+| `academic_stem` | `academic_stem` | 0.33% (1/307, CP95 1.54%) | 80.95% (17/21) | 0.00% (0/44) |
+| `academic_stem` | `student_l2` | 0.00% (0/307, CP95 0.97%) | 14.29% (3/21) | 0.00% (0/44) |
+| `academic_stem` | `general` | 0.33% (1/307, CP95 1.54%) | 80.95% (17/21) | 2.27% (1/44) |
+| `student_l2` | `academic_stem` | 0.00% (0/389, CP95 0.77%) | - | 0.00% (0/99) |
+| `student_l2` | `student_l2` | 0.26% (1/389, CP95 1.21%) | - | 8.08% (8/99) |
+| `student_l2` | `general` | 1.03% (4/389, CP95 2.34%) | - | 34.34% (34/99) |
+| `general` | `academic_stem` | 0.00% (0/360, CP95 0.83%) | 3.97% (6/151) | - |
+| `general` | `student_l2` | 0.00% (0/360, CP95 0.83%) | 28.48% (43/151) | - |
+| `general` | `general` | 0.28% (1/360, CP95 1.31%) | 74.17% (112/151) | - |
+
+#### Gemini test set (`data/ai_eval_gemini.jsonl`, selected configuration)
+
+Partial run: the free-tier Gemini API stopped generation (429 quota, then 503 overload) after `198` of the planned `600` rows (`49-50` per cell; `6` rows from `gemini-3.5-flash`, the rest from `gemini-3.5-flash-lite`, because the free tier allows only 20 `gemini-3.5-flash` requests per day). Rerunning `generate_ai_eval.py` resumes where it stopped. Only one frontier vendor (Google) is covered. Most Gemini texts end as `Inconclusive` (`p_comb` above `alpha_ai = 0.005`, or `alpha_short` on 150-299 words, while at least one family's p is `<= 0.20`; mostly `0.005 < p_comb <= 0.20`), so `student_l2` AI recall is low and the `academic_abstract` cell is never flagged; `4 / 49` AI-polished human essays were flagged, against `1 / 49` for the same essays before polishing (a human false positive outside the locked set).
+
+| Gemini cell | Genre | Flagged `AI-generated` | Abstained |
+|---|---|---:|---:|
+| `ellipse_plain` | `student_l2` | 12.24% (6/49) | 87.76% |
+| `ellipse_ell_style` | `student_l2` | 4.00% (2/50) | 90.00% |
+| `academic_abstract` | `academic_stem` | 0.00% (0/50) | 94.00% |
+| `ellipse_polished_human` | `student_l2` | 8.16% (4/49) | 91.84% |
+| Source human essays of `ellipse_polished_human`, unpolished | `student_l2` | 2.04% (1/49) | - |
+
 ### 1. RAID baselines (2,406-row balanced sample, seed 13)
 
 Three baseline detectors were evaluated on clean RAID (`abstracts`, `books`, `news`; 6 chat models; `n_test = 540`) and on paraphrased RAID texts (`results/baseline_ppl.json`, `results/baseline_binoculars.json`, `results/roberta.json`, and `results/validity_bootstrap_ci.json`). `baseline_ppl.py` and `baseline_binoculars.py` scored all `604` paraphrased rows, while `train_roberta.py` dropped `91` paraphrased rows whose `source_id` appeared in training (`n = 513`).
@@ -156,6 +275,8 @@ To measure how far RAID can be separated by surface formatting alone (extending 
 
 ### 7. Conformal calibration, cross-family agreement, and OOD/length ablations (`calibrate.py`, `eval_calibration.py`, `results/calibration_ablations.json`)
 
+> **Post-selection (not a valid held-out estimate).** Every `locked_ood_test` number in this section (and in its three tables) comes from v0.7.0, where the locked split was also used to choose the combination rule, conformal mode, zero-shot family, and OOD gate. The held-out numbers are in section 0, produced by the selection protocol (`docs/ad16_calibration_spec.md` section 5). Temperature scaling below changes NLL/ECE only: it is monotone, so it never changes a conformal p-value.
+
 Evaluated the frozen `AD-16` calibration spec (`docs/ad16_calibration_spec.md`) across all `8,125` `AD-14` documents (`4,200` `calibration_pool.jsonl` + `3,925` `raid_expanded.jsonl`) pairing `Qwen2.5-0.5B` zero-shot scores (`data/v1_zeroshot_0.5b_scores.parquet`) with a fresh clean `distilroberta-base` stand-in trained strictly on `raid_expanded` clean `train` (`1,558` rows, `collapse_newlines=True`, saved to `models/distilroberta_v1_clean/`). Temperature scaling (`T = 1.55514`, fit on clean `val_cal`, `n = 502`) reduced `test_clean` NLL from `0.2267` to `0.1976`. On raw scores with `collapse_newlines=True`, `distilroberta_v1_clean` reached `0.9856 [0.9737, 0.9946]` AUROC on `test_clean` (vs `0.8235 [0.7852, 0.8586]` for Binoculars; `0.8978 [0.8667, 0.9256]` for `lastde_inst`), `0.9938 [0.9833, 0.9997]` on non-paraphrase attacks (vs `0.8289 [0.7712, 0.8813]`), and `0.9352 [0.9021, 0.9638]` on domain-matched paraphrases (`abstracts + reviews`, `n = 307`; vs `0.8553 [0.8047, 0.9021]`). All conformal pools and partial-Mahalanobis OOD thresholds (`drop_top_k = 5`, `n_components = 64`, `GroupKFold` 99th-percentile OOF) were frozen strictly on `>= 150`-word `cal` docs (`academic_stem = 749`, `student_l2 = 976`, `general = 900`), with `alpha_short = 0.002` on `150-299` words, `alpha_ai = 0.005` on `300+` words, `p_E = None` in v1, and no AI-cliché word lists.
 
 | Conformal mode (cross-family Binoculars + RoBERTa) | `academic_stem` OOD `>=150w` FPR | `student_l2` OOD `>=150w` FPR | `general` OOD `>=150w` FPR | Clean AI recall `>=150w` (95% CI) | Clean AI `150-299w` | Clean AI `300+w` | Matched paraphrase AI recall `>=150w` (95% CI) |
@@ -208,7 +329,9 @@ Evaluated the frozen `AD-16` calibration spec (`docs/ad16_calibration_spec.md`) 
 | `build_calibration_pool.py` | Pinned expanded 6-domain RAID + `4,200`-doc human calibration pool builder with MinHash LSH dedup and manifest |
 | `eval_validity_audit.py` | Cached-score paired group bootstrap CIs, per-domain paraphrase audit, and formatting-only shortcut probe |
 | `calibrate.py` | AD-16 calibration core: support gate, temperature scaling, log-length standardizer, 3-stratum Mondrian conformal p-values, partial-Mahalanobis OOD gate, and 4-output decision rules |
-| `eval_calibration.py` | AD-16 / AD-39 runner: checkpointed `0.5b`/`1.5b` zero-shot scoring, clean `DistilRoBERTa` (`collapse_newlines=True`), frozen pretrained OOD embeddings, and 5 calibration ablations |
+| `eval_calibration.py` | AD-16 / AD-39 runner: checkpointed `0.5b`/`1.5b` zero-shot scoring, clean `DistilRoBERTa` (`collapse_newlines=True`), frozen pretrained OOD embeddings, 5 (post-selection) calibration ablations, and the `cal_fit` / `select` selection protocol with wrong-genre and Gemini evals |
+| `build_locked_v2.py` | Builds the once-only `locked_v2` human test set (pinned sources, hygiene, MinHash dedup against every earlier split, manifest) |
+| `generate_ai_eval.py` | Checkpointed Gemini test-set generator (held-out ELLIPSE essays, ELL-style essays, academic abstracts, and AI-polished human essays) with per-row model/prompt/temperature/date |
 | `docs/ad16_calibration_spec.md` | Frozen AD-16 v1 calibration spec (`<= 1%` target, three `>= 150`-word Mondrian cells, length covariate, paraphrase rule) |
 | `tests/` | Unit tests for pre-2022 filtering, unicode hygiene, zero-shot scoring, calibration pool, validity audit, conformal calibration, and README/reproducibility checks (`unittest`) |
 | `results/` | Committed JSON outputs from every verified experiment run |
@@ -240,13 +363,21 @@ uv run python eval_validity_audit.py
 uv run python eval_calibration.py --scale 0.5b
 ```
 
-Copy `.env.example` to `.env` only when running the upcoming Gemini frontier test-set script (never commit `.env`).
+Copy `.env.example` to `.env` and set `GEMINI_API_KEY` only to regenerate the Gemini test set (never commit `.env`); without a key `generate_ai_eval.py` exits without writing anything:
+
+```bash
+uv run python generate_ai_eval.py   # checkpointed and resumable; writes data/ai_eval_gemini.jsonl
+uv run python eval_calibration.py --scale 0.5b   # rerun to score it
+```
 
 ## Roadmap
 
 1. **v1 (trustworthy FPR, local):** scale zero-shot Binoculars (`Qwen2.5-1.5B`) alongside analytic Fast-DetectGPT and Lastde++ from the same forward passes; build a `>= 1,000`-document human calibration pool per genre stratum with `GroupShuffleSplit(groups=source_id)` and near-duplicate checks; close statistical validity gaps (CIs, formatting probe, pinned revisions, AD-16 spec); add Mondrian split-conformal p-values, cross-family agreement, length/OOD abstention, and L2 essay checks (`ELLIPSE` + eval-only `PELIC`).
 2. **v2 (clean supervised training, Colab):** mirror-prompted pre-2022 academic pairs with formatting stripped (`collapse_newlines=True`) on both sides; 3-round hard-negative mining; DeBERTa-v3-base vs ModernBERT-base (8k context) vs DistilRoBERTa on non-paraphrase RAID attacks (paraphrase held out); leave-one-model-out and frontier 2025-26 test sets; graded EditLens-style edit-degree head for a four-state output (`AI-generated`, `AI-edited / paraphrased`, `No strong AI signal`, `Inconclusive`).
-3. **v3 and web app:** overlapping 3-sentence localization and boundary shift cues for full-length papers, short/mixed document tests, open-model watermark comparison track, and a public web app with clickable signal explanations and zero-storage privacy.
+3. **v3 and web app:** short/mixed document tests, open-model watermark comparison track, and a public web app with clickable signal explanations and zero-storage privacy.
+   - **The web app asks the user to pick the genre** (`academic_stem`, `student_l2`, or `general`); there is no automatic genre router, and `results/calibration_selection.json` (`wrong_genre`) reports what happens when the wrong genre is picked.
+   - **Passage highlighting (full-length papers):** score overlapping ~3-sentence windows with both detector families, merge adjacent windows into passages, flag style-shift boundaries, and color a passage only when it clears its own window-level conformal threshold (separately calibrated and FPR-tested on human documents); uncertain passages stay `Inconclusive`, and individual words are never highlighted.
+   - **Flagged-student report:** for writers flagged by another detector, show this detector's verdict and the per-genre CP95 FPR bound, explain known false-positive causes from our findings (low-perplexity technical prose, L2 writing patterns, formatting artifacts, post-2022 "AI words" present in pre-2022 human text), and export a one-page report with authorship-evidence tips (version history, drafts, notes). It never rewrites text or offers evasion.
 
 ## Known limitations
 

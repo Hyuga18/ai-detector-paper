@@ -239,6 +239,8 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
         cls.ci = json.loads((RESULTS_DIR / "validity_bootstrap_ci.json").read_text(encoding="utf-8"))
         cls.fprobe = json.loads((RESULTS_DIR / "formatting_probe.json").read_text(encoding="utf-8"))
         cls.calib = json.loads((RESULTS_DIR / "calibration_ablations.json").read_text(encoding="utf-8"))
+        cls.sel = json.loads((RESULTS_DIR / "calibration_selection.json").read_text(encoding="utf-8"))
+        cls.v2 = json.loads((RESULTS_DIR / "locked_v2_eval.json").read_text(encoding="utf-8"))
 
     def _assert_ci_matches(self, cell: str, ref: dict, *, tol: float = 1e-4) -> None:
         est, lo, hi = _parse_val_and_ci(cell)
@@ -255,8 +257,8 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
         self.assertAlmostEqual(cp95, ref["cp_95_upper"], delta=tol)
 
     def test_all_readme_results_tables_are_covered(self) -> None:
-        # 11 empirical results tables + 1 Repository layout table = 12 total tables in README.md.
-        self.assertEqual(len(self.tables), 12)
+        # 19 empirical results tables (3 pre-registered locked_v2, 5 in section 0) + 1 Repository layout table.
+        self.assertEqual(len(self.tables), 20)
         self.assertEqual(len(self.by_heading), len(self.tables))
 
     def test_section1_raid_baselines_table(self) -> None:
@@ -432,6 +434,107 @@ class TestReadmeResultsTablesParity(unittest.TestCase):
             self._assert_ci_matches(row[1], block["raw"]["by_domain"][dom])
             self._assert_ci_matches(row[2], block["hygiene"]["by_domain"][dom])
             self._assert_ci_matches(row[3], block["hygiene_collapse_newlines"]["by_domain"][dom])
+
+    def _assert_frac_matches(self, cell: str, ref: dict) -> None:
+        rate, k, n = _parse_pct_with_frac(cell)
+        self.assertEqual((k, n), (ref["k"], ref["n"]))
+        self.assertAlmostEqual(rate, ref["rate"], delta=1e-4)
+
+    def test_preregistered_locked_v2_tables(self) -> None:
+        v2 = self.v2
+        heading = next(h for h in self.by_heading if h.startswith("Pre-registered result: `locked_v2`"))
+        _, rows = self.by_heading[heading]
+        self.assertEqual([_strip_md(r[0]) for r in rows], ["academic_stem", "student_l2", "general"])
+        for row in rows:
+            s = v2["by_stratum"][_strip_md(row[0])]
+            self._assert_cp95_cell_matches(row[1], s["human_fpr"])
+            self.assertAlmostEqual(_parse_plain_number(row[2]), s["cp_bonferroni_3strata_upper"], delta=1e-4)
+            self.assertEqual(_strip_md(row[3]), "pass" if s["pass"] else "fail")
+            self.assertAlmostEqual(_parse_plain_number(row[4]), s["abstention_rate"], delta=1e-4)
+        self.assertIn(f"`{v2['preregistration_sha256']}`", README_PATH.read_text(encoding="utf-8"))
+
+        _, rows = self.by_heading["`locked_v2` human FPR by source"]
+        for row in rows:
+            st, col, key = (_strip_md(x) for x in row[0].split("/"))
+            self._assert_cp95_cell_matches(row[1], v2["slices"][st][col][key]["human_fpr"])
+
+        _, rows = self.by_heading["Same frozen configuration on the AI test sets (context only)"]
+        c = v2["context_ai_recall"]
+        self._assert_ci_matches(rows[0][1], c["raid_test_clean"]["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+        m = c["raid_paraphrase_test"]["domain_matched_abstracts_reviews"]
+        self._assert_ci_matches(rows[1][1], m["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+        self._assert_frac_matches(rows[2][1], c["raid_test_non_paraphrase_attacks"]["ai_recall_supported_150plus"])
+        for row in rows[3:]:
+            cell = re.search(r"`(\w+)`", row[0]).group(1)
+            g = c["gemini"]["by_cell"][cell]
+            self.assertEqual(_parse_frac(row[1]), (g["counts"]["AI-generated"], g["n"]))
+
+    def test_section0_selected_configuration_tables(self) -> None:
+        sel = self.sel
+        fl = sel["final_locked_test"]
+        strata = ("academic_stem", "student_l2", "general")
+        heading = next(h for h in self.by_heading if h.startswith("0. Held-out results for the selected configuration"))
+        _, rows = self.by_heading[heading]
+        self.assertEqual([_strip_md(r[0]) for r in rows], list(strata))
+        for row in rows:
+            st = _strip_md(row[0])
+            s = fl["locked_ood_test_150plus_by_stratum"][st]
+            self.assertEqual(_parse_frac(row[1]), (sel["splits"]["cal_fit_by_stratum"][st], sel["splits"]["select_by_stratum"][st]))
+            self._assert_cp95_cell_matches(row[2], s["human_fpr"])
+            self.assertAlmostEqual(_parse_plain_number(row[3]), s["cp_bonferroni_3strata_upper"], delta=1e-4)
+            self.assertAlmostEqual(_parse_plain_number(row[4]), s["abstention_rate"], delta=1e-4)
+        self.assertIn(sel["final_config"]["label"].replace("|", " / "), README_PATH.read_text(encoding="utf-8"))
+
+        _, rows = self.by_heading["Selected configuration: AI recall and human flags on locked RAID tests"]
+        tc, pa = fl["raid_test_clean"], fl["raid_paraphrase_test"]
+        self._assert_ci_matches(rows[0][1], tc["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+        self._assert_cp95_cell_matches(rows[0][2], tc["human_fpr"])
+        m = pa["domain_matched_abstracts_reviews"]
+        self._assert_ci_matches(rows[1][1], m["bootstrap_95_ci"]["ai_recall_supported_150plus"])
+        self._assert_cp95_cell_matches(rows[1][2], m["human_fpr"])
+        ta = fl["raid_test_non_paraphrase_attacks"]
+        self._assert_frac_matches(rows[2][1], ta["ai_recall_supported_150plus"])
+        self._assert_cp95_cell_matches(rows[2][2], ta["human_fpr"])
+        for row in rows[3:]:
+            dom = re.search(r"`(\w+)`", row[0]).group(1)
+            e = pa["per_domain"][dom]
+            self._assert_frac_matches(row[1], e["ai_recall_supported_150plus"])
+            if e["human_fpr"]["n"]:
+                self._assert_cp95_cell_matches(row[2], e["human_fpr"])
+            else:
+                self.assertEqual(row[2], "-")
+        self.assertEqual(len(rows), 9)
+
+        _, rows = self.by_heading["FPR vs recall over alpha (`select` + `val_cal` only)"]
+        self.assertEqual(len(rows), len(sel["alpha_sweep_select"]))
+        for row, ref in zip(rows, sel["alpha_sweep_select"]):
+            self.assertAlmostEqual(float(row[0]), ref["alpha"])
+            self.assertAlmostEqual(float(row[1]), ref["alpha_short"])
+            self.assertEqual(_parse_frac(row[2]), (ref["select_human_fpr_pooled"]["k"], ref["select_human_fpr_pooled"]["n"]))
+            self.assertEqual(_parse_frac(row[3]), (ref["val_cal_human_fpr_150plus"]["k"], ref["val_cal_human_fpr_150plus"]["n"]))
+            self._assert_frac_matches(row[4], ref["val_cal_ai_recall_150plus"])
+
+        _, rows = self.by_heading["Wrong-genre matrix (locked, selected configuration)"]
+        self.assertEqual(len(rows), 9)
+        wg = sel["wrong_genre"]
+        for row in rows:
+            true_st, picked = _strip_md(row[0]), _strip_md(row[1])
+            self._assert_cp95_cell_matches(row[2], wg["locked_human_150plus"][true_st][picked]["human_fpr"])
+            for cell, key in ((row[3], "raid_test_clean_ai_150plus"), (row[4], "gemini_ai_generated")):
+                ref = wg.get(key, {}).get(true_st, {}).get(picked)
+                if ref is None:
+                    self.assertEqual(cell, "-")
+                else:
+                    self._assert_frac_matches(cell, ref["ai_recall_supported_150plus"])
+
+        heading = next(h for h in self.by_heading if h.startswith("Gemini test set"))
+        _, rows = self.by_heading[heading]
+        g = sel["gemini_eval"]
+        for row in rows[:-1]:
+            e = g["by_cell"][_strip_md(row[0])]
+            self._assert_frac_matches(row[2], e["ai_recall_all"])
+            self.assertAlmostEqual(_parse_plain_number(row[3]), e["ai_abstention_rate"], delta=1e-4)
+        self._assert_frac_matches(rows[-1][2], g["source_humans_unpolished_flag_rate"])
 
     def test_section7_calibration_and_ablation_tables(self) -> None:
         # Table 7a: Ablation 1 (conformal granularity).

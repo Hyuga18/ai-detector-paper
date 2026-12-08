@@ -28,6 +28,7 @@ Output:
   - results/calibration_ablations.json
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import time
@@ -35,6 +36,7 @@ import time
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GroupShuffleSplit
 import torch
 from transformers import (
     AutoModel,
@@ -68,6 +70,8 @@ CAL_POOL_PATH = ROOT / "data" / "calibration_pool.jsonl"
 RAID_EXPANDED_PATH = ROOT / "data" / "raid_expanded.jsonl"
 V1_ROBERTA_DIR = ROOT / "models" / "distilroberta_v1_clean"
 RESULTS_OUT = ROOT / "results" / "calibration_ablations.json"
+SELECTION_OUT = ROOT / "results" / "calibration_selection.json"
+GEMINI_EVAL_PATH = ROOT / "data" / "ai_eval_gemini.jsonl"
 
 ROBERTA_BASE = "distilroberta-base"
 ROBERTA_MAX_LEN = 256
@@ -577,8 +581,17 @@ def evaluate_cross_family_pipeline(
     ood_gate: cal.PartialMahalanobisOOD | None = None,
     embeddings: np.ndarray | None = None,
     apply_length_gate: bool = True,
+    mode_t: cal.ConformalMode | None = None,
+    combined: cal.FisherCombinedConformal | None = None,
 ) -> tuple[dict, list[str]]:
-    """Run the full AD-16 decision layer over a dataframe via calibrate.decide_verdict."""
+    """Run the full AD-16 decision layer over a dataframe via calibrate.decide_verdict.
+
+    `row.stratum` is the genre the user picked. `mode_t` lets the Transformer family use a different
+    conformal mode than the zero-shot family (default: same). With `combined`, both families' scores are
+    merged into one Fisher p-value `p_comb` that alone decides `AI-generated`; the per-family p-values still
+    decide `No strong AI signal`.
+    """
+    mode_t = mode if mode_t is None else mode_t
     verdicts: list[str] = []
     ood_flags = 0
 
@@ -616,19 +629,23 @@ def evaluate_cross_family_pipeline(
         ood_thr: float | None = None
         pz_val: float | None = None
         pt_val: float | None = None
+        pc_val: float | None = None
         if wc >= eff_cfg.min_words and cal.check_text_support(text).supported:
             if ood_gate is not None and embeddings is not None:
                 ood_flagged, ood_dist, ood_thr = ood_gate.is_ood(embeddings[i], stratum)
             if not ood_flagged:
                 pz = cal_z.p_value(float(scores_z[i]), stratum=stratum, word_count=max(1, wc), mode=mode)
-                pt = cal_t.p_value(float(scores_t[i]), stratum=stratum, word_count=max(1, wc), mode=mode)
+                pt = cal_t.p_value(float(scores_t[i]), stratum=stratum, word_count=max(1, wc), mode=mode_t)
                 pz_val, pt_val = pz.p_value, pt.p_value
+                if combined is not None:
+                    pc_val = combined.p_value(pz.standardized_score, pt.standardized_score, stratum=stratum)
 
         res = cal.decide_verdict(
             text,
             p_z=pz_val,
             p_t=pt_val,
             p_e=None,
+            p_comb=pc_val,
             ood_flagged=ood_flagged,
             ood_distance=ood_dist,
             ood_threshold=ood_thr,
@@ -1440,6 +1457,594 @@ def run_ablations(
     }
 
 
+# ---------------------------------------------------------------------------
+# Selection protocol: choose on `select` + RAID `val_cal`, then touch locked tests once
+# ---------------------------------------------------------------------------
+
+SELECT_FRACTION = 1 / 3
+# (zero-shot, transformer) length handling: None = raw score, "ols" = v1 OLS standardizer, "robust" = Theil-Sen + MAD.
+SELECTION_MODES: dict[str, tuple[str | None, str | None]] = {
+    "covariate_ols": ("ols", "ols"),  # v1 spec primary (listed first = tie-break default)
+    "covariate_robust": ("robust", "robust"),
+    "zs_covariate_ols": ("ols", None),
+    "zs_covariate_robust": ("robust", None),
+    "raw": (None, None),
+}
+SELECTION_COMBOS = ("and", "fisher", "zero_shot_only", "roberta_only", "score_avg_zscore")
+SELECTION_FAMILIES = ("binoculars", "fast_detect_pair", "fast_detect_inst", "lastde_inst")
+ALPHA_SWEEP = (0.0015, 0.002, 0.003, 0.005, 0.01, 0.02, 0.05)
+
+
+def max_k_passing_cp95(n: int, target: float = 0.01) -> int:
+    """Largest false-positive count k with one-sided CP95 upper bound <= target at sample size n (-1 if none)."""
+    k = -1
+    while k + 1 <= n and clopper_pearson_upper(k + 1, n) <= target:
+        k += 1
+    return k
+
+
+def ship_gate_pass_probability(n: int, true_fpr: float, target: float = 0.01) -> float:
+    """P(CP95 <= target) when false positives ~ Binomial(n, true_fpr)."""
+    from scipy.stats import binom
+
+    k = max_k_passing_cp95(n, target)
+    return 0.0 if k < 0 else float(binom.cdf(k, n, true_fpr))
+
+
+PREREG_ALPHAS = (0.0015, 0.002, 0.003, 0.005)
+PREREG_MIN_PASS_PROB = 0.80
+
+
+def fit_fisher_config(fit_df: pd.DataFrame, fit_z: np.ndarray, fit_t: np.ndarray, fit_emb: np.ndarray, *, robust: bool = False):
+    """Fit the Fisher / length-covariate config (+ spec OOD gate) on `fit_df`; return score(df, sz, st, emb, cfg)."""
+    strata = fit_df["stratum"].astype(str).tolist()
+    wc = fit_df["word_count"].to_numpy(dtype=np.int64)
+    cz = cal.MondrianConformalCalibrator.from_records(fit_z, strata, wc, robust=robust)
+    ct = cal.MondrianConformalCalibrator.from_records(fit_t, strata, wc, robust=robust)
+    pairs = {}
+    emb_by_st, grp_by_st = {}, {}
+    for st in sorted(set(strata)):
+        m = fit_df["stratum"].to_numpy() == st
+        pairs[st] = (cz.stratum_standardizers[st].transform(fit_z[m], wc[m]), ct.stratum_standardizers[st].transform(fit_t[m], wc[m]))
+        emb_by_st[st] = fit_emb[m]
+        grp_by_st[st] = fit_df.loc[m, "group_id"].astype(str).tolist()
+    fisher = cal.FisherCombinedConformal(pairs)
+    gate = cal.PartialMahalanobisOOD.fit(emb_by_st, groups_by_stratum=grp_by_st, drop_top_k=5, seed=SEED)
+
+    def score(df: pd.DataFrame, sz: np.ndarray, st: np.ndarray, emb: np.ndarray, cfg: cal.DecisionConfig = cal.DecisionConfig()) -> list[str]:
+        return evaluate_cross_family_pipeline(
+            df, sz, st, cz, ct, mode="stratum_covariate", config=cfg, ood_gate=gate, embeddings=emb, combined=fisher
+        )[1]
+
+    return score
+
+
+def preregistration_alpha_rows(
+    *, alphas, n_cal: dict[str, int], n_locked: dict[str, int], recall: dict[float, float]
+) -> list[dict]:
+    """Per alpha: k = 0 reachability on the refit cal pool, P(pass CP95 <= 1%) per locked stratum at FPR = alpha."""
+    rows = []
+    for a in alphas:
+        reach = all(a >= 1.0 / (n + 1) for n in n_cal.values())
+        p_pass = {st: round(ship_gate_pass_probability(n, a), 4) for st, n in n_locked.items()}
+        rows.append({
+            "alpha": a,
+            "reachable_at_k0": reach,
+            "max_k_passing_by_stratum": {st: max_k_passing_cp95(n) for st, n in n_locked.items()},
+            "p_pass_by_stratum": p_pass,
+            "val_cal_ai_recall_150plus": recall.get(a),
+            "eligible": bool(reach and all(v >= PREREG_MIN_PASS_PROB for v in p_pass.values())),
+        })
+    return rows
+
+
+def choose_preregistered_alpha(rows: list[dict]) -> float | None:
+    """Highest val_cal recall among eligible alphas; ties go to the smaller alpha."""
+    ok = [r for r in rows if r["eligible"]]
+    return None if not ok else max(ok, key=lambda r: (r["val_cal_ai_recall_150plus"] or 0.0, -r["alpha"]))["alpha"]
+
+
+def split_cal_fit_select(
+    cal_human: pd.DataFrame, *, select_fraction: float = SELECT_FRACTION, seed: int = SEED
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Group-aware per-stratum split of the >=150w `cal` pool into `cal_fit` (conformal + OOD fit) and `select`."""
+    sel_ids: set[str] = set()
+    splitter = GroupShuffleSplit(n_splits=1, test_size=select_fraction, random_state=seed)
+    for _, g in cal_human.groupby("stratum", sort=True):
+        _, sel_idx = next(splitter.split(g, groups=g["group_id"].astype(str)))
+        sel_ids |= set(g.iloc[sel_idx]["id"])
+    m = cal_human["id"].isin(sel_ids)
+    return cal_human[~m].reset_index(drop=True), cal_human[m].reset_index(drop=True)
+
+
+def _selection_candidates() -> list[dict]:
+    out = []
+    for combo in SELECTION_COMBOS:
+        fams = ("-",) if combo == "roberta_only" else SELECTION_FAMILIES
+        # Single-score rules have one family, so only the symmetric modes apply.
+        modes = [m for m in SELECTION_MODES if combo in ("and", "fisher") or not m.startswith("zs_")]
+        for fam in fams:
+            for mode in modes:
+                out.append({"label": f"{combo}|{fam}|{mode}", "combo": combo, "family": fam, "mode": mode})
+    return out
+
+
+def _conformal_mode(kind: str | None) -> cal.ConformalMode:
+    return "stratum_raw" if kind is None else "stratum_covariate"
+
+
+def run_selection_protocol(
+    cal_df: pd.DataFrame,
+    raid_df: pd.DataFrame,
+    zs_df: pd.DataFrame,
+    rob_df: pd.DataFrame,
+    embeddings: np.ndarray,
+    *,
+    scale: str,
+    gem_df: pd.DataFrame | None = None,
+    n_boot: int = DEFAULT_N_BOOT,
+) -> dict:
+    """Fit on cal_fit, choose every strategy/mode/family on select + val_cal, then score locked tests once.
+
+    `embeddings` (frozen pretrained OOD encoder) are aligned to cal_df ids + raid_df ids (+ gem_df ids).
+    """
+    all_ids = cal_df["id"].tolist() + raid_df["id"].tolist() + ([] if gem_df is None else gem_df["id"].tolist())
+    id_to_idx = {d: i for i, d in enumerate(all_ids)}
+    zs_idx = zs_df.set_index("id")
+    rob_idx = rob_df.set_index("id")
+
+    def zsc(sub: pd.DataFrame, stat: str) -> np.ndarray:
+        return zs_idx.loc[sub["id"].tolist(), stat].to_numpy(dtype=np.float64)
+
+    def rbc(sub: pd.DataFrame) -> np.ndarray:
+        return rob_idx.loc[sub["id"].tolist(), "logit_margin"].to_numpy(dtype=np.float64)
+
+    def emb(sub: pd.DataFrame) -> np.ndarray:
+        return embeddings[[id_to_idx[i] for i in sub["id"].tolist()]]
+
+    cal_human = cal_df[(cal_df["split"] == "cal") & (cal_df["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    fit_df, sel_df = split_cal_fit_select(cal_human)
+    ood_human = cal_df[cal_df["split"] == "locked_ood_test"].reset_index(drop=True)
+    val150 = raid_df[(raid_df["split"] == "val_cal") & (raid_df["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    test_all = raid_df[raid_df["split"] == "test"].reset_index(drop=True)
+    test_clean = test_all[test_all["attack"] == "none"].reset_index(drop=True)
+    test_attacked = test_all[test_all["attack"] != "none"].reset_index(drop=True)
+    para_test = raid_df[raid_df["split"] == "paraphrase_test"].reset_index(drop=True)
+
+    fit_strata = fit_df["stratum"].astype(str).tolist()
+    fit_wc = fit_df["word_count"].to_numpy(dtype=np.int64)
+    fit_t = rbc(fit_df)
+
+    def calib(scores: np.ndarray) -> dict[str, cal.MondrianConformalCalibrator]:
+        return {
+            k: cal.MondrianConformalCalibrator.from_records(scores, fit_strata, fit_wc, robust=k == "robust")
+            for k in ("ols", "robust")
+        }
+
+    cal_t = calib(fit_t)
+    cal_z = {fam: calib(zsc(fit_df, fam)) for fam in SELECTION_FAMILIES}
+    avg_stats = {fam: (float(np.mean(zsc(fit_df, fam))), max(float(np.std(zsc(fit_df, fam))), 1e-12)) for fam in SELECTION_FAMILIES}
+    t_stats = (float(np.mean(fit_t)), max(float(np.std(fit_t)), 1e-12))
+
+    def avg_score(fam: str, sz: np.ndarray, st: np.ndarray) -> np.ndarray:
+        (mz, sdz), (mt, sdt) = avg_stats[fam], t_stats
+        return 0.5 * (sz - mz) / sdz + 0.5 * (st - mt) / sdt
+
+    cal_avg = {fam: calib(avg_score(fam, zsc(fit_df, fam), fit_t)) for fam in SELECTION_FAMILIES}
+
+    def residuals(c: cal.MondrianConformalCalibrator, scores: np.ndarray, kind: str | None) -> dict[str, np.ndarray]:
+        out = {}
+        for st in sorted(set(fit_strata)):
+            m = fit_df["stratum"].to_numpy() == st
+            out[st] = scores[m] if kind is None else c.stratum_standardizers[st].transform(scores[m], fit_wc[m])
+        return out
+
+    fisher_cache: dict[tuple[str, str], cal.FisherCombinedConformal] = {}
+
+    def fisher_for(fam: str, mode: str) -> cal.FisherCombinedConformal:
+        if (fam, mode) not in fisher_cache:
+            zk, tk = SELECTION_MODES[mode]
+            rz = residuals(cal_z[fam][zk or "ols"], zsc(fit_df, fam), zk)
+            rt = residuals(cal_t[tk or "ols"], fit_t, tk)
+            fisher_cache[(fam, mode)] = cal.FisherCombinedConformal({st: (rz[st], rt[st]) for st in rz})
+        return fisher_cache[(fam, mode)]
+
+    emb_by_st = {st: emb(fit_df)[fit_df["stratum"].to_numpy() == st] for st in cal.STRATA}
+    grp_by_st = {st: fit_df.loc[fit_df["stratum"] == st, "group_id"].astype(str).tolist() for st in cal.STRATA}
+    gates = {
+        "pretrained_partial_drop5": cal.PartialMahalanobisOOD.fit(emb_by_st, groups_by_stratum=grp_by_st, drop_top_k=5, seed=SEED),
+        "pretrained_full_drop0": cal.PartialMahalanobisOOD.fit(emb_by_st, groups_by_stratum=grp_by_st, drop_top_k=0, seed=SEED),
+        "none": None,
+    }
+
+    def verdicts(cand: dict, df: pd.DataFrame, cfg: cal.DecisionConfig = cal.DecisionConfig(), gate: str = "pretrained_partial_drop5") -> list[str]:
+        if len(df) == 0:
+            return []
+        combo, fam = cand["combo"], cand["family"]
+        zk, tk = SELECTION_MODES[cand["mode"]]
+        g = gates[gate]
+        kw = dict(config=cfg, ood_gate=g, embeddings=None if g is None else emb(df))
+        st = rbc(df)
+        if combo == "roberta_only":
+            c = cal_t[tk or "ols"]
+            return evaluate_cross_family_pipeline(df, st, st, c, c, mode=_conformal_mode(tk), **kw)[1]
+        sz = zsc(df, fam)
+        if combo == "zero_shot_only":
+            c = cal_z[fam][zk or "ols"]
+            return evaluate_cross_family_pipeline(df, sz, sz, c, c, mode=_conformal_mode(zk), **kw)[1]
+        if combo == "score_avg_zscore":
+            c = cal_avg[fam][zk or "ols"]
+            s = avg_score(fam, sz, st)
+            return evaluate_cross_family_pipeline(df, s, s, c, c, mode=_conformal_mode(zk), **kw)[1]
+        return evaluate_cross_family_pipeline(
+            df, sz, st, cal_z[fam][zk or "ols"], cal_t[tk or "ols"],
+            mode=_conformal_mode(zk), mode_t=_conformal_mode(tk),
+            combined=fisher_for(fam, cand["mode"]) if combo == "fisher" else None, **kw,
+        )[1]
+
+    def select_metrics(cand: dict, cfg: cal.DecisionConfig = cal.DecisionConfig(), gate: str = "pretrained_partial_drop5") -> dict:
+        v_sel = np.asarray(verdicts(cand, sel_df, cfg, gate))
+        v_val = verdicts(cand, val150, cfg, gate)
+        flag = v_sel == cal.VERDICT_AI_GENERATED
+        by_st = {}
+        for st in cal.STRATA:
+            m = sel_df["stratum"].to_numpy() == st
+            by_st[st] = _rate_with_cp95(int(flag[m].sum()), int(m.sum()))
+        pooled = _rate_with_cp95(int(flag.sum()), len(flag))
+        val_sum = summarize_verdicts(val150, v_val)
+        # Zero FPs everywhere: at the locked n (307-389 per stratum) only k = 0 clears the CP95 <= 1% ship gate.
+        passes = all(r["k"] == 0 for r in by_st.values()) and val_sum["human_fpr"]["k"] == 0
+        return {
+            "select_human_fpr_by_stratum": by_st,
+            "select_human_fpr_pooled": pooled,
+            "val_cal_human_fpr_150plus": val_sum["human_fpr"],
+            "val_cal_ai_recall_150plus": val_sum["ai_recall_supported_150plus"],
+            "passes_select_fpr_gate": bool(passes),
+        }
+
+    # 1. Selection: every candidate is scored on select (FPR gate) + val_cal (recall); locked splits unused.
+    candidates = [{**c, **select_metrics(c)} for c in _selection_candidates()]
+    passing = [c for c in candidates if c["passes_select_fpr_gate"]]
+    # Highest val_cal recall wins; ties keep list order (AND before Fisher, v1 binoculars + OLS covariate first).
+    winner = max(passing, key=lambda c: c["val_cal_ai_recall_150plus"]["rate"] or 0.0) if passing else candidates[0]
+    final = {k: winner[k] for k in ("label", "combo", "family", "mode")}
+    and_best = max(
+        (c for c in passing if c["combo"] == "and"), key=lambda c: c["val_cal_ai_recall_150plus"]["rate"] or 0.0, default=None
+    )
+    fisher_best = max(
+        (c for c in passing if c["combo"] == "fisher"), key=lambda c: c["val_cal_ai_recall_150plus"]["rate"] or 0.0, default=None
+    )
+
+    def mode_row(mode: str) -> dict | None:
+        pool = [c for c in candidates if c["combo"] == final["combo"] and c["family"] == final["family"] and c["mode"] == mode]
+        return pool[0] if pool else None
+
+    # 2. Diagnostics on select/val_cal for the chosen config (still no locked data).
+    alpha_sweep = []
+    for a in ALPHA_SWEEP:
+        cfg = cal.DecisionConfig(alpha_ai=a, alpha_short=min(a, 0.002))
+        alpha_sweep.append({"alpha": a, "alpha_short": min(a, 0.002), **select_metrics(final, cfg)})
+    ood_ablation = {g: select_metrics(final, gate=g) for g in gates}
+    k0 = {}
+    for st in cal.STRATA:
+        n = int((fit_df["stratum"] == st).sum())
+        k0[st] = {
+            "n_cal_fit": n,
+            "n_select": int((sel_df["stratum"] == st).sum()),
+            "min_p_value": round(1.0 / (n + 1), 6),
+            "alpha_short_reachable_at_k0": n >= cal.min_cal_size_for_alpha(0.002),
+            "alpha_ai_reachable_at_k0": n >= cal.min_cal_size_for_alpha(0.005),
+        }
+
+    # 3. Locked tests, touched once for the single selected config.
+    v_ood = verdicts(final, ood_human)
+    locked = _package_ood_summaries(ood_human, v_ood)
+    for st, s in locked["locked_ood_test_150plus_by_stratum"].items():
+        k, n = s["human_fpr"]["k"], s["human_fpr"]["n"]
+        s["cp_bonferroni_3strata_upper"] = round(clopper_pearson_upper(k, n, alpha=0.05 / 3), 4) if n else None
+    v_tc = verdicts(final, test_clean)
+    v_pa = verdicts(final, para_test)
+    final_locked = {
+        **locked,
+        "raid_test_clean": summarize_verdicts(test_clean, v_tc, n_boot=n_boot),
+        "raid_test_clean_by_length_bin": _slice_eval_by_column(test_clean, v_tc, "length_bin"),
+        "raid_test_non_paraphrase_attacks": summarize_verdicts(test_attacked, verdicts(final, test_attacked)),
+        "raid_paraphrase_test": summarize_paraphrase_verdicts(para_test, v_pa, n_boot=n_boot),
+    }
+
+    # 4. Wrong-genre evaluation: score each locked doc under every genre the user could pick.
+    def by_picked(df: pd.DataFrame) -> dict:
+        out: dict[str, dict] = {}
+        for picked in cal.STRATA:
+            v = np.asarray(verdicts(final, df.assign(stratum=picked)))
+            for true_st in sorted(df["stratum"].astype(str).unique()):
+                m = df["stratum"].astype(str).to_numpy() == true_st
+                out.setdefault(true_st, {})[picked] = summarize_verdicts(df.loc[m].reset_index(drop=True), v[m].tolist())
+        return out
+
+    ood150 = ood_human[ood_human["word_count"] >= cal.MIN_WORDS_SUPPORTED].reset_index(drop=True)
+    tc_ai150 = test_clean[(test_clean["y"] == 1) & (test_clean["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    wrong_genre = {
+        "note": "rows = true genre, columns = genre the user picked; diagonal = correct pick",
+        "locked_human_150plus": by_picked(ood150),
+        "raid_test_clean_ai_150plus": by_picked(tc_ai150),
+    }
+
+    # 5. Frontier-model (Gemini) AI test set, when generated.
+    gemini_eval = None
+    if gem_df is not None and len(gem_df):
+        g = gem_df.assign(y=1).reset_index(drop=True)
+        v_g = np.asarray(verdicts(final, g))
+        ai_m = (g["label"] == "ai_generated").to_numpy()
+        pol_m = ~ai_m
+        ai_df = g.loc[ai_m].reset_index(drop=True)
+        src_ids = set(g.loc[pol_m, "source_human_id"])
+        src_m = ood_human["id"].isin(src_ids).to_numpy()
+        gemini_eval = {
+            "models": sorted(g["model"].astype(str).unique()) if "model" in g.columns else [],
+            "by_cell": _slice_eval_by_column(g, v_g.tolist(), "cell"),
+            "ai_generated_recall_by_stratum": _slice_eval_by_column(ai_df, v_g[ai_m].tolist(), "stratum"),
+            "ai_polished_human_flag_rate": _rate_with_cp95(int((v_g[pol_m] == cal.VERDICT_AI_GENERATED).sum()), int(pol_m.sum())),
+            "source_humans_unpolished_flag_rate": _rate_with_cp95(
+                int((np.asarray(v_ood)[src_m] == cal.VERDICT_AI_GENERATED).sum()), int(src_m.sum())
+            ),
+        }
+        wrong_genre["gemini_ai_generated"] = by_picked(ai_df)
+
+    return {
+        "ticket": "AD-16 selection protocol",
+        "spec_path": "docs/ad16_calibration_spec.md#selection-protocol",
+        "seed": SEED,
+        "zero_shot_scale": scale,
+        "select_fraction": SELECT_FRACTION,
+        "selection_gate": (
+            "0 false positives in every select stratum and on val_cal humans (>=150w), mirroring the locked ship "
+            "gate (only k = 0 gives CP95 <= 1% at the locked n); objective = val_cal AI recall (>=150w, all "
+            "val_cal attacks); ties keep candidate order. Revision note: a first select-only run used a looser gate "
+            "(per-stratum FPR <= 1%, pooled CP95 <= 1%) that admitted 1-2 select FPs; it was tightened before any "
+            "locked-split result was inspected"
+        ),
+        "ood_gate": "pretrained_partial_drop5 (spec-fixed, fit on cal_fit; alternatives reported on select only)",
+        "splits": {
+            "cal_fit_by_stratum": {st: int((fit_df["stratum"] == st).sum()) for st in cal.STRATA},
+            "select_by_stratum": {st: int((sel_df["stratum"] == st).sum()) for st in cal.STRATA},
+            "val_cal_150plus_n": int(len(val150)),
+            "locked_ood_test_150plus_by_stratum": {st: int((ood150["stratum"] == st).sum()) for st in cal.STRATA},
+        },
+        "cal_fit_k0_reachability": k0,
+        "selection": {
+            "candidates": candidates,
+            "n_candidates": len(candidates),
+            "n_passing": len(passing),
+            "best_and": None if and_best is None else and_best["label"],
+            "best_fisher": None if fisher_best is None else fisher_best["label"],
+            "length_mode_comparison_for_final_combo_family": {m: mode_row(m) for m in SELECTION_MODES},
+        },
+        "final_config": final,
+        "winner_passed_gate": bool(passing),
+        "alpha_sweep_select": alpha_sweep,
+        "ood_gate_select_ablation": ood_ablation,
+        "final_locked_test": final_locked,
+        "wrong_genre": wrong_genre,
+        "gemini_eval": gemini_eval,
+        "notes": {
+            "temperature_scaling": "monotone in the logit, so it cannot change conformal p-values; kept for NLL/ECE only",
+            "joint_confidence": (
+                "three strata each certified at one-sided 95% give >= 1 - 3*0.05 = 85% joint confidence "
+                "(0.95^3 = 85.7% if independent); cp_bonferroni_3strata_upper gives 95% joint coverage"
+            ),
+        },
+    }
+
+
+def load_gemini_eval(path: Path = GEMINI_EVAL_PATH) -> pd.DataFrame:
+    """Load generated Gemini rows, hygiene-clean them like the pool, and count words."""
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue  # torn line from an interrupted generation run
+    # Rows written before finish_reason was recorded have None; truncated/blocked generations are dropped.
+    df = pd.DataFrame([r for r in rows if r.get("finish_reason") in (None, "STOP")])
+    df["clean_text"] = [hygiene.clean_hygiene(str(x)).cleaned_text for x in df["text"]]
+    df["word_count"] = [cal.count_words(x) for x in df["clean_text"]]
+    df["length_bin"] = [cal.length_bin_for_words(w) for w in df["word_count"]]
+    return df.reset_index(drop=True)
+
+
+def score_gemini_rows(
+    gem_df: pd.DataFrame, scale: str, *, batch_size: int | None = None, max_length: int = 512,
+    cache_prefix: str = "gemini_zeroshot",
+) -> tuple[pd.DataFrame, pd.DataFrame, np.ndarray]:
+    """Score Gemini rows with the cached zero-shot pair, the saved clean DistilRoBERTa, and frozen OOD encoder."""
+    ids = gem_df["id"].astype(str).tolist()
+    texts = gem_df["clean_text"].astype(str).tolist()
+    zs_g, _, _ = score_or_load_scale(
+        scale, ids, texts, cache_prefix=cache_prefix, batch_size=batch_size, max_length=max_length
+    )
+    infer = [normalize_for_roberta(x) for x in texts]
+    tok = model = None
+    try:
+        tok = AutoTokenizer.from_pretrained(V1_ROBERTA_DIR)
+        model = AutoModelForSequenceClassification.from_pretrained(V1_ROBERTA_DIR).to(DEVICE).eval()
+        margins, _ = score_and_embed_roberta(infer, tok, model, device=DEVICE)
+        del model
+        tok = AutoTokenizer.from_pretrained(ROBERTA_BASE)
+        model = AutoModel.from_pretrained(ROBERTA_BASE).to(DEVICE).eval()
+        g_emb = embed_pretrained_roberta(infer, tok, model, device=DEVICE)
+    finally:
+        del tok, model
+        _clear_mps()
+    return zs_g, pd.DataFrame({"id": ids, "logit_margin": margins}), g_emb
+
+
+PREREG_OUT = ROOT / "results" / "preregistration_v2_alpha.json"
+LOCKED_V2_PATH = ROOT / "data" / "locked_v2.jsonl"
+
+
+def run_preregistration_alpha(cal_df, raid_df, zs_df, rob_df, embeddings, *, zs_stat: str = "lastde_inst") -> dict:
+    """Alpha table for docs/preregistration_v2.md. Reads only cal, val_cal, and locked_v2 *row counts* (no scores)."""
+    ids = cal_df["id"].tolist() + raid_df["id"].tolist()
+    idx = {d: i for i, d in enumerate(ids)}
+    zs_i, rob_i = zs_df.set_index("id"), rob_df.set_index("id")
+
+    def arrays(df):
+        return (
+            zs_i.loc[df["id"].tolist(), zs_stat].to_numpy(dtype=np.float64),
+            rob_i.loc[df["id"].tolist(), "logit_margin"].to_numpy(dtype=np.float64),
+            embeddings[[idx[i] for i in df["id"].tolist()]],
+        )
+
+    full_cal = cal_df[(cal_df["split"] == "cal") & (cal_df["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    val150 = raid_df[(raid_df["split"] == "val_cal") & (raid_df["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    score = fit_fisher_config(full_cal, *arrays(full_cal))
+    vz, vt, ve = arrays(val150)
+    recall, val_fp = {}, {}
+    for a in PREREG_ALPHAS:
+        s = summarize_verdicts(val150, score(val150, vz, vt, ve, cal.DecisionConfig(alpha_ai=a, alpha_short=min(a, 0.002))))
+        recall[a] = s["ai_recall_supported_150plus"]["rate"]
+        val_fp[a] = s["human_fpr"]
+    locked_v2 = pd.read_json(LOCKED_V2_PATH, lines=True)
+    n_locked = {st: int(((locked_v2["stratum"] == st) & (locked_v2["word_count"] >= 150)).sum()) for st in cal.STRATA}
+    n_cal = {st: int((full_cal["stratum"] == st).sum()) for st in cal.STRATA}
+    rows = preregistration_alpha_rows(alphas=PREREG_ALPHAS, n_cal=n_cal, n_locked=n_locked, recall=recall)
+    for r in rows:
+        r["val_cal_human_fpr_150plus"] = val_fp[r["alpha"]]
+    sel = json.loads(SELECTION_OUT.read_text(encoding="utf-8")) if SELECTION_OUT.exists() else {}
+    select_era = {r["alpha"]: r for r in sel.get("alpha_sweep_select", [])}
+    for r in rows:
+        s = select_era.get(r["alpha"])
+        r["select_era"] = None if s is None else {
+            "select_human_fp": s["select_human_fpr_pooled"], "val_cal_ai_recall_150plus": s["val_cal_ai_recall_150plus"],
+        }
+    return {
+        "config": f"fisher|{zs_stat}|covariate_ols refit on full >=150w cal",
+        "n_cal_full_by_stratum": n_cal,
+        "n_locked_v2_150plus_by_stratum": n_locked,
+        "pass_rule": "CP95 upper <= 1.0% per stratum; P(pass) computed with false positives ~ Binomial(n, alpha)",
+        "min_pass_probability": PREREG_MIN_PASS_PROB,
+        "alpha_short_rule": "alpha_short = min(alpha, 0.002)",
+        "rows": rows,
+        "chosen_alpha": choose_preregistered_alpha(rows),
+    }
+
+
+LOCKED_V2_EVAL_OUT = ROOT / "results" / "locked_v2_eval.json"
+PREREG_DOC = ROOT / "docs" / "preregistration_v2.md"
+PREREG_ALPHA = 0.0015  # docs/preregistration_v2.md section 4; frozen before scoring
+
+
+def proficiency_band(score) -> str:
+    s = float(score)
+    return "low (<= 2.5)" if s <= 2.5 else ("mid (3.0-3.5)" if s <= 3.5 else "high (>= 4.0)")
+
+
+def locked_v2_stratum_summary(df: pd.DataFrame, verdicts: list[str]) -> dict:
+    """Per-stratum human FPR, CP95, Bonferroni bound, pre-registered pass/fail, and flagged ids (id/source/domain)."""
+    v = np.asarray(verdicts)
+    out = {}
+    for st in sorted(df["stratum"].astype(str).unique()):
+        m = df["stratum"].astype(str).to_numpy() == st
+        sub = df.loc[m].reset_index(drop=True)
+        s = summarize_verdicts(sub.assign(y=0), v[m].tolist())
+        k, n = s["human_fpr"]["k"], s["human_fpr"]["n"]
+        s["cp_bonferroni_3strata_upper"] = round(clopper_pearson_upper(k, n, alpha=0.05 / 3), 4)
+        s["max_k_passing"] = max_k_passing_cp95(n)
+        s["pass"] = bool(clopper_pearson_upper(k, n) <= 0.01)
+        flagged = v[m] == cal.VERDICT_AI_GENERATED
+        s["flagged"] = [{"id": r["id"], "source": r["source"], "domain": r["domain"]} for r in sub.loc[flagged].to_dict("records")]
+        out[st] = s
+    return out
+
+
+def run_locked_v2_eval(cal_df, raid_df, zs_df, rob_df, embeddings, v2_df, v2_scores, gem_df=None, gem_scores=None,
+                       *, zs_stat: str = "lastde_inst", n_boot: int = DEFAULT_N_BOOT) -> dict:
+    """The one pre-registered locked_v2 run: refit on full >=150w cal, alpha_ai = alpha_short = PREREG_ALPHA."""
+    ids = cal_df["id"].tolist() + raid_df["id"].tolist()
+    idx = {d: i for i, d in enumerate(ids)}
+    zs_i, rob_i = zs_df.set_index("id"), rob_df.set_index("id")
+
+    def arrays(df):
+        return (
+            zs_i.loc[df["id"].tolist(), zs_stat].to_numpy(dtype=np.float64),
+            rob_i.loc[df["id"].tolist(), "logit_margin"].to_numpy(dtype=np.float64),
+            embeddings[[idx[i] for i in df["id"].tolist()]],
+        )
+
+    def ext_arrays(scores):
+        z, r, e = scores
+        return z[zs_stat].to_numpy(dtype=np.float64), r["logit_margin"].to_numpy(dtype=np.float64), e
+
+    cfg = cal.DecisionConfig(alpha_ai=PREREG_ALPHA, alpha_short=PREREG_ALPHA)
+    full_cal = cal_df[(cal_df["split"] == "cal") & (cal_df["word_count"] >= cal.MIN_WORDS_SUPPORTED)].reset_index(drop=True)
+    score = fit_fisher_config(full_cal, *arrays(full_cal))
+
+    v2 = v2_df.reset_index(drop=True)
+    vz, vt, ve = ext_arrays(v2_scores)
+    v_v2 = score(v2, vz, vt, ve, cfg)
+    by_st = locked_v2_stratum_summary(v2, v_v2)
+    v_arr = np.asarray(v_v2)
+    slices = {}
+    for st in cal.STRATA:
+        m = (v2["stratum"] == st).to_numpy()
+        sub = v2.loc[m].reset_index(drop=True).assign(y=0)
+        slices[st] = {
+            "by_source_domain": _slice_eval_by_column(sub, v_arr[m].tolist(), "domain"),
+            "by_length_bin": _slice_eval_by_column(sub, v_arr[m].tolist(), "length_bin"),
+        }
+        if st == "student_l2":
+            sub = sub.assign(proficiency_band=sub["proficiency_overall"].map(proficiency_band))
+            slices[st]["by_proficiency_band"] = _slice_eval_by_column(sub, v_arr[m].tolist(), "proficiency_band")
+    pooled = summarize_verdicts(v2.assign(y=0), v_v2)
+
+    wrong = {}
+    for picked in cal.STRATA:
+        vp = np.asarray(score(v2.assign(stratum=picked), vz, vt, ve, cfg))
+        for true_st in cal.STRATA:
+            m = (v2["stratum"] == true_st).to_numpy()
+            wrong.setdefault(true_st, {})[picked] = summarize_verdicts(v2.loc[m].reset_index(drop=True).assign(y=0), vp[m].tolist())
+
+    test_all = raid_df[raid_df["split"] == "test"].reset_index(drop=True)
+    test_clean = test_all[test_all["attack"] == "none"].reset_index(drop=True)
+    test_attacked = test_all[test_all["attack"] != "none"].reset_index(drop=True)
+    para_test = raid_df[raid_df["split"] == "paraphrase_test"].reset_index(drop=True)
+    context = {
+        "raid_test_clean": summarize_verdicts(test_clean, score(test_clean, *arrays(test_clean), cfg), n_boot=n_boot),
+        "raid_test_non_paraphrase_attacks": summarize_verdicts(test_attacked, score(test_attacked, *arrays(test_attacked), cfg)),
+        "raid_paraphrase_test": summarize_paraphrase_verdicts(para_test, score(para_test, *arrays(para_test), cfg), n_boot=n_boot),
+    }
+    if gem_df is not None and len(gem_df):
+        g = gem_df.assign(y=1).reset_index(drop=True)
+        v_g = np.asarray(score(g, *ext_arrays(gem_scores), cfg))
+        pol = (g["label"] != "ai_generated").to_numpy()
+        src = cal_df[cal_df["id"].isin(set(g.loc[pol, "source_human_id"]))].reset_index(drop=True)
+        v_src = np.asarray(score(src, *arrays(src), cfg))
+        context["gemini"] = {
+            "by_cell": _slice_eval_by_column(g, v_g.tolist(), "cell"),
+            "ai_polished_human_flag_rate": _rate_with_cp95(int((v_g[pol] == cal.VERDICT_AI_GENERATED).sum()), int(pol.sum())),
+            "source_humans_unpolished_flag_rate": _rate_with_cp95(int((v_src == cal.VERDICT_AI_GENERATED).sum()), len(src)),
+        }
+
+    doc = PREREG_DOC.read_bytes()
+    return {
+        "ticket": "pre-registered locked_v2 evaluation (docs/preregistration_v2.md)",
+        "preregistration_sha256": hashlib.sha256(doc[: doc.rfind(b"\n\n`") + 1]).hexdigest(),
+        "locked_v2_sha256": hashlib.sha256(LOCKED_V2_PATH.read_bytes()).hexdigest(),
+        "config": f"fisher|{zs_stat}+distilroberta_v1_clean|covariate_ols refit on full >=150w cal",
+        "n_cal_full_by_stratum": {st: int((full_cal["stratum"] == st).sum()) for st in cal.STRATA},
+        "alpha_ai": PREREG_ALPHA,
+        "alpha_short": PREREG_ALPHA,
+        "pass_rule": "per stratum: one-sided CP95 upper of human FPR <= 1.0%; ship only if all strata pass",
+        "ship": bool(all(s["pass"] for s in by_st.values())),
+        "by_stratum": by_st,
+        "pooled": pooled,
+        "slices": slices,
+        "wrong_genre_human": wrong,
+        "context_ai_recall": context,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AD-16 & AD-39 v1 calibration pipeline and ablations")
     parser.add_argument("--scale", default="0.5b", choices=list(MODEL_PAIRS))
@@ -1448,6 +2053,8 @@ def main() -> None:
     parser.add_argument("--max-length", type=int, default=512)
     parser.add_argument("--checkpoint-every", type=int, default=200)
     parser.add_argument("--n-boot", type=int, default=DEFAULT_N_BOOT)
+    parser.add_argument("--prereg-v2", action="store_true", help="only write the pre-registration alpha table")
+    parser.add_argument("--score-locked-v2", action="store_true", help="the one pre-registered locked_v2 run")
     args = parser.parse_args()
 
     cal_df, raid_df = load_v1_datasets()
@@ -1466,6 +2073,28 @@ def main() -> None:
     train_clean = raid_df[(raid_df["split"] == "train") & (raid_df["attack"] == "none")].reset_index(drop=True)
     rob_df, finetuned_embeddings, rob_meta = train_or_load_v1_roberta(train_clean, all_ids, all_texts)
     pretrained_embeddings, ood_emb_meta = extract_or_load_pretrained_roberta_embeddings(all_ids, all_texts)
+
+    if args.prereg_v2:
+        pre = run_preregistration_alpha(cal_df, raid_df, zs_df, rob_df, pretrained_embeddings)
+        _write_text_atomic(json.dumps(pre, indent=2, allow_nan=False) + "\n", PREREG_OUT)
+        print(json.dumps(pre, indent=2))
+        return
+
+    if args.score_locked_v2:
+        if LOCKED_V2_EVAL_OUT.exists():
+            raise SystemExit(f"{LOCKED_V2_EVAL_OUT} exists: locked_v2 is scored once (preregistration_v2.md section 7)")
+        v2_df = pd.read_json(LOCKED_V2_PATH, lines=True, dtype={"id": str})
+        v2_scores = score_gemini_rows(
+            v2_df, args.scale, batch_size=args.batch_size, max_length=args.max_length, cache_prefix="locked_v2_zeroshot"
+        )
+        gem_df = load_gemini_eval() if GEMINI_EVAL_PATH.exists() else None
+        gem_scores = None if gem_df is None else score_gemini_rows(gem_df, args.scale, batch_size=args.batch_size, max_length=args.max_length)
+        res = run_locked_v2_eval(
+            cal_df, raid_df, zs_df, rob_df, pretrained_embeddings, v2_df, v2_scores, gem_df, gem_scores, n_boot=args.n_boot
+        )
+        _write_text_atomic(json.dumps(res, indent=2, allow_nan=False) + "\n", LOCKED_V2_EVAL_OUT)
+        print(json.dumps({k: res[k] for k in ("ship", "alpha_ai")}, indent=2))
+        return
 
     report = run_ablations(
         cal_df,
@@ -1488,6 +2117,20 @@ def main() -> None:
     )
     rendered = json.dumps(report, indent=2, allow_nan=False)
     _write_text_atomic(rendered + "\n", RESULTS_OUT)
+
+    # Selection protocol (cal_fit / select / val_cal), locked tests once, wrong-genre and Gemini evals.
+    gem_df = load_gemini_eval() if GEMINI_EVAL_PATH.exists() else None
+    sel_zs, sel_rob, sel_emb = zs_df, rob_df, pretrained_embeddings
+    if gem_df is not None:
+        g_zs, g_rob, g_emb = score_gemini_rows(gem_df, args.scale, batch_size=args.batch_size, max_length=args.max_length)
+        sel_zs = pd.concat([zs_df, g_zs], ignore_index=True)
+        sel_rob = pd.concat([rob_df, g_rob], ignore_index=True)
+        sel_emb = np.vstack([pretrained_embeddings, g_emb])
+    selection = run_selection_protocol(
+        cal_df, raid_df, sel_zs, sel_rob, sel_emb, scale=args.scale, gem_df=gem_df, n_boot=args.n_boot
+    )
+    _write_text_atomic(json.dumps(selection, indent=2, allow_nan=False) + "\n", SELECTION_OUT)
+    print("Selected config:", selection["final_config"])
 
     prim = report["ablation_1_conformal_granularity"]["stratum_covariate"]
     print("\n=== AD-16 / AD-39 Summary (stratum_covariate cross-family) ===")

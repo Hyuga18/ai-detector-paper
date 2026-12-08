@@ -1,0 +1,111 @@
+{
+  "output": "data/locked_v2.jsonl",
+  "purpose": "held-out human FPR test, scored once for the pre-registered config (docs/preregistration_v2.md)",
+  "min_words": 150,
+  "seed": 2026,
+  "sources": {
+    "UCL-DARK/openai-tldr-filtered": {
+      "revision": "e1f66b8955c7ba9faf70d24a2e104ea08853b25e",
+      "license": "CC-BY-4.0",
+      "n": 130
+    },
+    "abisee/cnn_dailymail": {
+      "revision": "96df5e686bee6baa90b8bee7c28b81fa3fa6223d",
+      "license": "Apache-2.0 (card; underlying articles are CNN's)",
+      "n": 130
+    },
+    "emozilla/pg19": {
+      "revision": "d2f3c93e25bc848bd62bec2aa27a6bec14f4faf4",
+      "license": "Apache-2.0 (card); texts are pre-1919 public-domain books",
+      "n": 130
+    },
+    "fancyzhx/amazon_polarity": {
+      "revision": "9d9c45c18f8c3cf1b23a3c27917b60cbf28f3289",
+      "license": "Apache-2.0 (card; underlying reviews are Amazon users')",
+      "n": 130
+    },
+    "gfissore/arxiv-abstracts-2021": {
+      "revision": "e4c5fbd4dec8e46a5dc869216fe1c94cc585757a",
+      "license": "CC0-1.0",
+      "n": 330
+    },
+    "legacy-datasets/wikipedia": {
+      "revision": "97a0b052c326b45fb68593a14972d9eed884cd17",
+      "license": "CC-BY-SA-3.0 / GFDL",
+      "n": 130
+    },
+    "qiaojin/PubMedQA": {
+      "revision": "9001f2853fb87cab8d220904e0de81ac6973b318",
+      "license": "MIT",
+      "n": 330
+    },
+    "scrosseye/ELLIPSE-Corpus": {
+      "revision": "710963bbf1acf23a28e40643d9f937d06f047dd4",
+      "license": "CC-BY-4.0",
+      "n": 547
+    }
+  },
+  "n_by_stratum": {
+    "academic_stem": 660,
+    "general": 650,
+    "student_l2": 547
+  },
+  "n_by_stratum_domain": {
+    "academic_stem:arxiv_cs": 165,
+    "academic_stem:arxiv_non_cs": 165,
+    "academic_stem:pubmed_biomed": 330,
+    "general:books": 130,
+    "general:news": 130,
+    "general:reddit": 130,
+    "general:reviews": 130,
+    "general:wiki": 130,
+    "student_l2:ellipse_ell": 547
+  },
+  "n_by_length_bin": {
+    "150_299": 1219,
+    "300_plus": 638
+  },
+  "hygiene_notices": 0,
+  "filter_stats": {
+    "academic_stem": {
+      "in": 3140,
+      "known_id": 1400,
+      "under_min_words": 461,
+      "near_dup_reference": 0,
+      "near_dup_internal": 0,
+      "kept": 1279
+    },
+    "student_l2": {
+      "in": 952,
+      "known_id": 400,
+      "under_min_words": 2,
+      "near_dup_reference": 0,
+      "near_dup_internal": 3,
+      "kept": 547
+    },
+    "general": {
+      "in": 1578,
+      "known_id": 0,
+      "under_min_words": 0,
+      "near_dup_reference": 0,
+      "near_dup_internal": 5,
+      "kept": 1573
+    }
+  },
+  "student_l2_prompts": [
+    "Being busy",
+    "Career commitment",
+    "Cell phones in classrooms",
+    "Creative arts requirement",
+    "Enjoyable educational activities",
+    "Extended school day",
+    "Imagination",
+    "Lunch menus",
+    "Trying something beyond what you have mastered"
+  ],
+  "notes": [
+    "student_l2 draws only on the 11 ELLIPSE prompts of the retired v1 locked_ood_test (no prompt overlap with cal_fit/select); 9 of them still had unused >= 150-word essays.",
+    "general comes from sources outside RAID: a deliberate distribution shift from RAID human text.",
+    "Dedup reference: calibration_pool, raid_expanded, raid_sample, RAID raw candidates, pre2022_human."
+  ]
+}
